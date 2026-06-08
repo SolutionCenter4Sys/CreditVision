@@ -1,0 +1,97 @@
+version: '3.9'
+
+services:
+
+  # ─── PostgreSQL ────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: cv_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB:       creditvision
+      POSTGRES_USER:     creditvision
+      POSTGRES_PASSWORD: creditvision123
+    ports:
+      - "5432:5432"
+    volumes:
+      - cv_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U creditvision -d creditvision"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─── Redis ─────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: cv_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # ─── MailHog (e-mails de alerta — capturados localmente) ───────────
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: cv_mailhog
+    ports:
+      - "1025:1025"   # SMTP
+      - "8025:8025"   # Web UI
+    restart: unless-stopped
+
+  # ─── Backend Spring Boot ───────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: cv_backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DB_URL:          jdbc:postgresql://postgres:5432/creditvision
+      DB_USER:         creditvision
+      DB_PASS:         creditvision123
+      REDIS_HOST:      redis
+      REDIS_PORT:      6379
+      MAIL_HOST:       mailhog
+      MAIL_PORT:       1025
+      JWT_SECRET:      creditvision-jwt-secret-key-256bits-para-demo-segura-2026
+      CORS_ORIGINS:    http://localhost,http://localhost:80,http://localhost:4200
+      SPRING_FLYWAY_LOCATIONS: classpath:db/migration
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q UP"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  # ─── Frontend Angular (nginx) ──────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: cv_frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "80:80"
+
+volumes:
+  cv_pgdata:
+    driver: local
+
+networks:
+  default:
+    name: creditvision_net

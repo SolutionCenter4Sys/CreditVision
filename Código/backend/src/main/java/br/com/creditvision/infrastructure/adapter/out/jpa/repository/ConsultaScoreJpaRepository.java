@@ -1,0 +1,35 @@
+package br.com.creditvision.infrastructure.adapter.out.jpa.repository;
+
+import br.com.creditvision.infrastructure.adapter.out.jpa.entity.ConsultaScoreEntity;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.time.LocalDateTime;
+import java.util.Optional;
+import java.util.UUID;
+
+public interface ConsultaScoreJpaRepository extends JpaRepository<ConsultaScoreEntity, UUID> {
+
+    Optional<ConsultaScoreEntity> findByProtocolo(String protocolo);
+
+    @Query("""
+        SELECT c FROM ConsultaScoreEntity c
+        WHERE (:isAdmin = true OR c.usuarioId = :usuarioId)
+          AND (:dataInicio IS NULL OR c.createdAt >= :dataInicio)
+          AND (:dataFim    IS NULL OR c.createdAt <= :dataFim)
+          AND (:tipo       IS NULL OR c.tipoDocumento = :tipo)
+          AND (:faixa      IS NULL OR c.faixa = :faixa)
+    """)
+    Page<ConsultaScoreEntity> buscarComFiltros(
+            @Param("usuarioId")  UUID usuarioId,
+            @Param("isAdmin")    boolean isAdmin,
+            @Param("dataInicio") LocalDateTime dataInicio,
+            @Param("dataFim")    LocalDateTime dataFim,
+            @Param("tipo")       String tipo,
+            @Param("faixa")      String faixa,
+            Pageable pageable
+    );
+}
