@@ -3,48 +3,40 @@ spring:
     name: creditvision-backend
 
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/creditvision}
-    username: ${DB_USER:creditvision}
-    password: ${DB_PASS:creditvision123}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/creditvision_db}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASS:postgres}
     driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 20000
 
   jpa:
     hibernate:
       ddl-auto: validate
     show-sql: false
     open-in-view: false
-
-  sql:
-    init:
-      mode: never
-
-  data:
-    redis:
-      host: ${REDIS_HOST:localhost}
-      port: ${REDIS_PORT:6379}
-      timeout: 2000ms
-
-  mail:
-    host: ${MAIL_HOST:mailhog}
-    port: ${MAIL_PORT:1025}
-    username: ${MAIL_USER:}
-    password: ${MAIL_PASS:}
     properties:
-      mail.smtp.auth: false
-      mail.smtp.starttls.enable: false
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    baseline-version: 0
 
 server:
-  port: 8080
+  port: ${SERVER_PORT:8080}
   servlet:
     context-path: /
 
 creditvision:
   jwt:
     secret: ${JWT_SECRET:creditvision-jwt-secret-key-256bits-para-demo-segura-2026}
-    expiration-ms: 28800000   # 8 horas
-    refresh-expiration-ms: 604800000  # 7 dias
+    expiration-ms: 28800000
   bureau:
-    mock: true   # sempre true para demo — nunca bate na Serasa real
+    mock: true
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:4200,http://localhost:80}
 
@@ -61,3 +53,4 @@ logging:
   level:
     br.com.creditvision: INFO
     org.springframework.security: WARN
+    org.flywaydb: INFO

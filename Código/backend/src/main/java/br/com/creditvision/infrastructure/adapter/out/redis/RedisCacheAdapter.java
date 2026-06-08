@@ -1,49 +1,48 @@
 package br.com.creditvision.infrastructure.adapter.out.redis;
 
 import br.com.creditvision.domain.port.out.CachePort;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
-import java.time.Duration;
+import java.time.Instant;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * Implementação em memória de CachePort.
+ * Substitui Redis para execução local sem infraestrutura adicional.
+ * Cache expira conforme TTL configurado em cada entrada.
+ */
 @Slf4j
 @Component
-@RequiredArgsConstructor
 public class RedisCacheAdapter implements CachePort {
 
-    private static final String PREFIX = "cv:score:";
-    private final StringRedisTemplate redis;
+    private record Entry(int score, Instant expiresAt) {}
+
+    private final Map<String, Entry> store = new ConcurrentHashMap<>();
 
     @Override
     public Optional<Integer> getScore(String documentoHash) {
-        try {
-            String val = redis.opsForValue().get(PREFIX + documentoHash);
-            return val != null ? Optional.of(Integer.parseInt(val)) : Optional.empty();
-        } catch (Exception e) {
-            log.warn("Redis indisponível para GET — fallback ao bureau: {}", e.getMessage());
+        var entry = store.get(documentoHash);
+        if (entry == null) return Optional.empty();
+        if (Instant.now().isAfter(entry.expiresAt())) {
+            store.remove(documentoHash);
+            log.debug("[CACHE] Entrada expirada para hash: {}...", documentoHash.substring(0, 8));
             return Optional.empty();
         }
+        log.debug("[CACHE HIT] hash: {}...", documentoHash.substring(0, 8));
+        return Optional.of(entry.score());
     }
 
     @Override
     public void putScore(String documentoHash, int score, long ttlSeconds) {
-        try {
-            redis.opsForValue().set(PREFIX + documentoHash, String.valueOf(score),
-                    Duration.ofSeconds(ttlSeconds));
-        } catch (Exception e) {
-            log.warn("Redis indisponível para SET — continuando sem cache: {}", e.getMessage());
-        }
+        store.put(documentoHash, new Entry(score, Instant.now().plusSeconds(ttlSeconds)));
+        log.debug("[CACHE SET] hash: {}... TTL: {}s", documentoHash.substring(0, 8), ttlSeconds);
     }
 
     @Override
     public void evict(String documentoHash) {
-        try {
-            redis.delete(PREFIX + documentoHash);
-        } catch (Exception e) {
-            log.warn("Redis indisponível para DELETE: {}", e.getMessage());
-        }
+        store.remove(documentoHash);
     }
 }

@@ -17,6 +17,7 @@ public record ScoreConsulta(
         boolean fromCache,
         String finalidade,
         String observacao,
+        String explicacaoIA,
         UUID usuarioId,
         LocalDateTime dataConsulta
 ) {

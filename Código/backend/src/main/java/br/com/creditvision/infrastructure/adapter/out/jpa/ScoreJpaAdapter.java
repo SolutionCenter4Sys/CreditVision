@@ -70,7 +70,8 @@ public class ScoreJpaAdapter implements ScoreRepositoryPort {
                 e.getId(), e.getProtocolo(), e.getDocumentoHash(), e.getDocumentoMask(),
                 e.getTipoDocumento(), e.getScore(), ScoreFaixa.valueOf(e.getFaixa()),
                 e.getRecomendacao(), fatores, e.getFromCache(),
-                e.getFinalidade(), e.getObservacao(), e.getUsuarioId(), e.getCreatedAt()
+                e.getFinalidade(), e.getObservacao(), null,
+                e.getUsuarioId(), e.getCreatedAt()
         );
     }
 

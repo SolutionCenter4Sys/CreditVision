@@ -41,7 +41,10 @@ public class UsuarioEntity implements UserDetails {
     @Override public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of(new SimpleGrantedAuthority("ROLE_" + perfil));
     }
-    @Override public String getPassword()   { return senhaHash; }
-    @Override public String getUsername()   { return email; }
-    @Override public boolean isEnabled()    { return ativo; }
+    @Override public String  getPassword()               { return senhaHash; }
+    @Override public String  getUsername()               { return email; }
+    @Override public boolean isEnabled()                 { return ativo; }
+    @Override public boolean isAccountNonExpired()       { return true; }
+    @Override public boolean isAccountNonLocked()        { return true; }
+    @Override public boolean isCredentialsNonExpired()   { return true; }
 }

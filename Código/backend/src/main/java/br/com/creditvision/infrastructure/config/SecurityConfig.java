@@ -34,14 +34,14 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SecurityConfig {
 
-    private final JwtAuthFilter jwtAuthFilter;
     private final UsuarioJpaRepository usuarioRepo;
 
     @Value("${creditvision.cors.allowed-origins}")
     private String allowedOrigins;
 
+    // JwtAuthFilter é injetado como parâmetro para evitar dependência circular
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http, JwtAuthFilter jwtAuthFilter) throws Exception {
         return http
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(c -> c.configurationSource(corsConfigurationSource()))
