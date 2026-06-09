@@ -2,8 +2,8 @@
 #  CreditVision — .gitignore
 # ─────────────────────────────────────────────────────────────
 
-# ── Repositório embutido (ignorar) ───────────────────────────
-CreditVision/
+# ── Pasta legada (código movido para CreditVision/) ──────────
+Código/
 
 # ── Sistema operacional ──────────────────────────────────────
 .DS_Store
@@ -29,61 +29,44 @@ secrets.*
 credentials.*
 
 # ─────────────────────────────────────────────────────────────
-#  NODE / MOCK-SERVER
+#  NODE / FRONTEND
 # ─────────────────────────────────────────────────────────────
-Código/mock-server/node_modules/
-Código/mock-server/npm-debug.log*
-Código/mock-server/yarn-error.log*
-Código/mock-server/.npm
-Código/mock-server/package-lock.json
-
-# ─────────────────────────────────────────────────────────────
-#  ANGULAR / FRONTEND
-# ─────────────────────────────────────────────────────────────
-Código/frontend/node_modules/
-Código/frontend/dist/
-Código/frontend/.angular/
-Código/frontend/.cache/
-Código/frontend/npm-debug.log*
-Código/frontend/yarn-error.log*
-Código/frontend/.npm
-Código/frontend/package-lock.json
+node_modules/
+npm-debug.log*
+yarn-error.log*
+.npm
+package-lock.json
+dist/
+.angular/
+.cache/
 
 # ─────────────────────────────────────────────────────────────
 #  JAVA / BACKEND (Spring Boot / Maven)
 # ─────────────────────────────────────────────────────────────
-Código/backend/target/
-Código/backend/*.jar
-Código/backend/*.war
-Código/backend/.mvn/wrapper/maven-wrapper.jar
-!Código/backend/.mvn/wrapper/maven-wrapper.properties
-Código/backend/.classpath
-Código/backend/.project
-Código/backend/.settings/
-Código/backend/bin/
+target/
+*.jar
+*.war
+.mvn/wrapper/maven-wrapper.jar
+!.mvn/wrapper/maven-wrapper.properties
+.classpath
+.project
+.settings/
+bin/
 
 # ─────────────────────────────────────────────────────────────
-#  DOCKER
+#  DOCKER / INFRA
 # ─────────────────────────────────────────────────────────────
-Código/.env
-Código/postgres-data/
-Código/redis-data/
+postgres-data/
+redis-data/
 
 # ─────────────────────────────────────────────────────────────
-#  LOGS
+#  LOGS E TEMPORÁRIOS
 # ─────────────────────────────────────────────────────────────
 *.log
 logs/
-Código/mock-server/logs/
-Código/backend/logs/
-
-# ─────────────────────────────────────────────────────────────
-#  TEMPORÁRIOS E BUILD
-# ─────────────────────────────────────────────────────────────
 *.tmp
 *.temp
 *.cache
 .temp/
-.cache/
 coverage/
 .nyc_output/
