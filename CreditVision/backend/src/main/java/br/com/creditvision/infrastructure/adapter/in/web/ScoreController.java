@@ -128,7 +128,12 @@ public class ScoreController {
             case "CONCESSAO_CREDITO" -> {
                 long limite = score >= 800 ? 50000 : score >= 700 ? 25000 : score >= 500 ? 8000 : score >= 400 ? 2000 : 0;
                 int  prazo  = score >= 800 ? 60    : score >= 700 ? 48    : score >= 500 ? 24   : score >= 400 ? 12   : 0;
-                Double taxa = score >= 800 ? 1.2   : score >= 700 ? 1.8   : score >= 500 ? 3.5  : score >= 400 ? 6.9  : null;
+                Double taxa;
+                if      (score >= 800) taxa = 1.2;
+                else if (score >= 700) taxa = 1.8;
+                else if (score >= 500) taxa = 3.5;
+                else if (score >= 400) taxa = 6.9;
+                else                   taxa = null;
                 String cond = limite == 0 ? "NEGADO" : score >= 700 ? "APROVADO" : "CONDICIONAL";
                 credito = new CreditoResponse(limite, prazo, taxa, cond);
             }

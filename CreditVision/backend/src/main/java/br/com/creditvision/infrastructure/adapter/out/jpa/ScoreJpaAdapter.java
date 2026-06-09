@@ -38,7 +38,8 @@ public class ScoreJpaAdapter implements ScoreRepositoryPort {
                 .createdAt(c.dataConsulta())
                 .build();
         var saved = repo.save(entity);
-        return toModel(saved, c.fatoresRisco());
+        // Preserva explicacaoIA e fatoresRisco do input pois não são colunas da entidade
+        return toModelEnriquecido(saved, c.fatoresRisco(), c.explicacaoIA());
     }
 
     @Override
@@ -67,11 +68,16 @@ public class ScoreJpaAdapter implements ScoreRepositoryPort {
     }
 
     private ScoreConsulta toModel(ConsultaScoreEntity e, java.util.List<br.com.creditvision.domain.model.FatorRisco> fatores) {
+        return toModelEnriquecido(e, fatores, null);
+    }
+
+    private ScoreConsulta toModelEnriquecido(ConsultaScoreEntity e,
+            java.util.List<br.com.creditvision.domain.model.FatorRisco> fatores, String explicacaoIA) {
         return new ScoreConsulta(
                 e.getId(), e.getProtocolo(), e.getDocumentoHash(), e.getDocumentoMask(),
                 e.getTipoDocumento(), e.getScore(), ScoreFaixa.valueOf(e.getFaixa()),
                 e.getRecomendacao(), fatores, e.getFromCache(),
-                e.getFinalidade(), e.getObservacao(), null,
+                e.getFinalidade(), e.getObservacao(), explicacaoIA,
                 e.getUsuarioId(), e.getCreatedAt()
         );
     }
