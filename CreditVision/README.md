@@ -20,7 +20,7 @@
 
 ```bash
 # 1. Navegue até a pasta do código
-cd "C:\PROJETOS SOLUTION\CREDITVISION\Código"
+cd "C:\PROJETO SOLUTION\CREDITVISION\CreditVision"
 
 # 2. Suba todos os serviços (primeira vez: ~5-10 min para compilar)
 docker compose up --build
@@ -97,7 +97,7 @@ docker compose up --build
 ## Estrutura do Projeto
 
 ```
-Código/
+CreditVision/
 ├── docker-compose.yml      # Orquestração de todos os serviços
 ├── .env.example            # Variáveis de ambiente
 ├── backend/                # Spring Boot (Java 21 — Arquitetura Hexagonal)
@@ -178,4 +178,4 @@ docker compose up --build backend
 ---
 
 *CreditVision v1.0 — Demo BMAD Solution Center Un2*
-*Documentação completa em: C:\PROJETOS SOLUTION\CREDITVISION\Documentos\*
+*Documentação completa em: C:\PROJETO SOLUTION\CREDITVISION\Documentos\*

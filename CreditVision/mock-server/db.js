@@ -3,9 +3,9 @@ const { Pool } = require('pg');
 const pool = new Pool({
   host:     process.env.PG_HOST     || 'localhost',
   port:     parseInt(process.env.PG_PORT || '5432'),
-  database: process.env.PG_DB       || 'creditvision_db',
-  user:     process.env.PG_USER     || 'postgres',
-  password: process.env.PG_PASS     || 'postgres',
+  database: process.env.PG_DB       || 'creditvision',
+  user:     process.env.PG_USER     || 'creditvision',
+  password: process.env.PG_PASS     || 'creditvision123',
   max: 10,
   idleTimeoutMillis: 30000,
 });

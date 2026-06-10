@@ -19,13 +19,13 @@ if %errorlevel% neq 0 (
 )
 
 echo  [1/2] Iniciando Backend Mock na porta 8080...
-start "CreditVision - Backend (porta 8080)" cmd /k "cd /d "C:\PROJETOS SOLUTION\CREDITVISION\Codigo\mock-server" && node server.js"
+start "CreditVision - Backend (porta 8080)" cmd /k "cd /d "%~dp0mock-server" && node server.js"
 
 echo  Aguardando backend inicializar...
 timeout /t 4 /nobreak >nul
 
 echo  [2/2] Iniciando Frontend Angular na porta 4200...
-start "CreditVision - Frontend (porta 4200)" cmd /k "cd /d "C:\PROJETOS SOLUTION\CREDITVISION\Codigo\frontend" && npx ng serve --port 4200"
+start "CreditVision - Frontend (porta 4200)" cmd /k "cd /d "%~dp0frontend" && npx ng serve --port 4200"
 
 echo.
 echo  ========================================
