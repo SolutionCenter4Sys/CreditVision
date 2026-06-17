@@ -17,8 +17,8 @@ let dbOk = false;
 
 // Testa conexão ao iniciar
 db.pool.connect()
-  .then(client => { client.release(); dbOk = true; console.log('[DB] PostgreSQL conectado com sucesso.'); })
-  .catch(err  => { console.warn(`[DB] PostgreSQL indisponível: ${err.message}. Usando modo in-memory.`); });
+  .then(client => { client.release(); dbOk = true; console.log(`[DB] SQLite conectado com sucesso → ${db.DB_PATH}`); })
+  .catch(err  => { console.warn(`[DB] SQLite indisponível: ${err.message}. Usando modo in-memory.`); });
 
 // ─────────────────────────────────────────────
 // DADOS DE MOCK
@@ -347,7 +347,7 @@ app.post('/api/v1/credito/score', auth, async (req, res) => {
         [docHash, mask, tipo, resultado.score, faixa, fin,
          JSON.stringify(resultado.fatoresRisco), resultado.explicacaoIA, uid]
       );
-      console.log(`[SCORE][DB] ${mask} → ${resultado.score ?? 'null'} pts (${faixa}) gravado no PostgreSQL`);
+      console.log(`[SCORE][DB] ${mask} → ${resultado.score ?? 'null'} pts (${faixa}) gravado no SQLite`);
     } catch (err) {
       console.warn('[SCORE][DB] Falha ao persistir:', err.message);
     }
@@ -381,7 +381,7 @@ app.get('/api/v1/credito/historico', auth, async (req, res) => {
 
       const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
 
-      const countRes = await db.query(`SELECT COUNT(*) FROM tb_consulta_score ${where}`, params);
+      const countRes = await db.query(`SELECT COUNT(*) AS count FROM tb_consulta_score ${where}`, params);
       const total    = parseInt(countRes.rows[0].count);
 
       params.push(size, page * size);
@@ -433,7 +433,7 @@ app.listen(PORT, () => {
   console.log(`║   http://localhost:${PORT}                       ║`);
   console.log('╚══════════════════════════════════════════════╝');
   console.log('');
-  console.log('Banco de dados: PostgreSQL (creditvision_db) — testando conexão...');
+  console.log('Banco de dados: SQLite (mock-server/data/creditvision.db)');
   console.log('Usuários disponíveis:');
   console.log('  ana.vaz@creditvision.com.br → ANALISTA');
   console.log('  carlos.mendes@creditvision.com.br → ADMIN');

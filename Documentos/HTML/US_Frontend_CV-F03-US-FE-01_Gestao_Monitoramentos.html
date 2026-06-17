@@ -1,0 +1,938 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="cv-spa-nav.js"></script>
+  <title>FE06 · Monitoramentos — CreditVision</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --cv-header-bg:    #7B1F1F;
+  --cv-sidebar-bg:   #1A1A1A;
+  --cv-sidebar-hover:#2A2A2A;
+  --cv-accent-red:   #B71C1C;
+  --cv-accent-green: #27AE60;
+  --cv-accent-orange:#E67E22;
+  --cv-content-bg:   #F4F5F7;
+  --cv-card-bg:      #FFFFFF;
+  --cv-text-primary: #1A1A1A;
+  --cv-text-muted:   #6B7280;
+  --cv-border:       #E5E7EB;
+  --cv-sidebar-w:    220px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--cv-text-primary);
+  background: var(--cv-content-bg);
+}
+
+a { color: var(--cv-accent-red); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ── App Shell ──────────────────────────────────────────────────────── */
+.app-shell {
+  display: grid;
+  grid-template-columns: var(--cv-sidebar-w) 1fr;
+  min-height: 100vh;
+}
+
+/* ── Sidebar ────────────────────────────────────────────────────────── */
+.sidebar {
+  background: var(--cv-sidebar-bg);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #333 transparent;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 16px 14px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.brand-badge {
+  width: 36px; height: 36px;
+  background: var(--cv-header-bg);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 13px; color: #fff;
+  flex-shrink: 0; letter-spacing: .5px;
+}
+.brand-text  { display: flex; flex-direction: column; gap: 3px; }
+.brand-name  { font-weight: 700; font-size: 15px; letter-spacing: .3px; }
+.brand-proto {
+  display: inline-flex; align-items: center;
+  padding: 2px 7px; border-radius: 12px;
+  font-size: 10px; font-weight: 600; letter-spacing: .3px;
+  background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A;
+  width: fit-content;
+}
+
+/* Nav */
+.sidebar-nav { flex: 1; padding: 12px 0; }
+
+.nav-group-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 1px;
+  color: rgba(255,255,255,.35); text-transform: uppercase;
+  margin: 14px 16px 4px;
+}
+
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 16px; border-radius: 6px;
+  margin: 1px 8px; cursor: pointer;
+  font-size: 13px; color: rgba(255,255,255,.65);
+  text-decoration: none; transition: all .15s;
+}
+.nav-item:hover { background: var(--cv-sidebar-hover); color: #fff; text-decoration: none; }
+.nav-item.active { background: var(--cv-header-bg); color: #fff; font-weight: 600; }
+.nav-icon { font-size: 16px; width: 18px; text-align: center; flex-shrink: 0; }
+
+/* Subitens do Índice Geral */
+.nav-subitems {
+  margin: 2px 8px 12px 8px;
+  padding-left: 10px;
+  border-left: 2px solid rgba(255,255,255,.1);
+}
+.nav-subgroup-label {
+  font-size: 9px; font-weight: 700; letter-spacing: .8px;
+  color: rgba(255,255,255,.28); text-transform: uppercase;
+  margin: 10px 8px 4px 14px;
+}
+.nav-subitem {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 10px 6px 18px; border-radius: 6px;
+  margin: 1px 4px; font-size: 12px;
+  color: rgba(255,255,255,.55); text-decoration: none;
+  transition: all .15s;
+}
+.nav-subitem:hover { background: var(--cv-sidebar-hover); color: #fff; text-decoration: none; }
+.nav-subitem.active { background: rgba(123,31,31,.55); color: #fff; font-weight: 600; }
+.nav-subitem .nav-icon { font-size: 13px; width: 16px; }
+
+/* Footer da sidebar */
+.sidebar-footer {
+  border-top: 1px solid rgba(255,255,255,.08);
+  padding: 12px 16px;
+}
+.sidebar-footer-text {
+  font-size: 11px; color: rgba(255,255,255,.35);
+  line-height: 1.5;
+}
+
+/* ── Área principal ─────────────────────────────────────────────────── */
+.main-area { display: flex; flex-direction: column; min-height: 100vh; }
+
+/* Header superior */
+.top-header {
+  background: var(--cv-header-bg);
+  color: #fff;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24px; height: 52px;
+  position: sticky; top: 0; z-index: 50;
+  box-shadow: 0 1px 4px rgba(0,0,0,.2);
+}
+.page-title { font-weight: 600; font-size: 14px; letter-spacing: .3px; }
+.header-tag {
+  background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.25);
+  color: #fff; padding: 3px 10px; border-radius: 12px;
+  font-size: 11px; font-weight: 600; letter-spacing: .3px;
+}
+
+/* Conteúdo */
+.main-content { flex: 1; padding: 24px; background: var(--cv-content-bg); }
+
+/* ── Cards (cv-card) ────────────────────────────────────────────────── */
+.cv-card {
+  background: var(--cv-card-bg);
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.08);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.doc-title-card {
+  background: linear-gradient(135deg, #7F1D1D 0%, #991B1B 100%);
+  color: #fff; border-radius: 8px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
+}
+.doc-title-card h1 {
+  font-size: 20px; font-weight: 700; margin: 0 0 8px;
+  color: #fff; border: none; padding: 0;
+}
+.doc-meta {
+  display: flex; gap: 16px; flex-wrap: wrap;
+  font-size: 12px; color: rgba(255,255,255,.75);
+}
+.doc-meta span { display: flex; align-items: center; gap: 5px; }
+
+/* ── Section title (igual ao app) ───────────────────────────────────── */
+.section-title {
+  font-size: 14px; font-weight: 700; color: var(--cv-text-primary);
+  margin: 0 0 16px; display: flex; align-items: center; gap: 6px;
+  padding-bottom: 10px; border-bottom: 1px solid var(--cv-border);
+}
+
+/* ── Badges ─────────────────────────────────────────────────────────── */
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 3px 10px; border-radius: 12px;
+  font-size: 11px; font-weight: 600; letter-spacing: .3px;
+}
+.badge-prototipo { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
+.badge-aprovado  { background: #D1FAE5; color: #065F46; }
+.badge-alerta    { background: #FEE2E2; color: #991B1B; }
+.badge-moderado  { background: #FEF3C7; color: #92400E; }
+.badge-info      { background: #DBEAFE; color: #1E40AF; }
+.badge-epic      { background: #EDE9FE; color: #5B21B6; border: 1px solid #C4B5FD; }
+.badge-feature   { background: #DBEAFE; color: #1E40AF; }
+.badge-story-be  { background: #D1FAE5; color: #065F46; }
+.badge-story-fe  { background: #FEF3C7; color: #92400E; }
+.badge-gherkin   { background: #F0FDF4; color: #166534; border: 1px solid #BBF7D0; }
+.badge-sql       { background: #FFF7ED; color: #9A3412; border: 1px solid #FED7AA; }
+.badge-evidencia { background: #F3F4F6; color: #374151; border: 1px solid #D1D5DB; }
+.badge-arch      { background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; }
+
+/* ── Tipografia do documento ────────────────────────────────────────── */
+.doc-content h1 { font-size: 22px; font-weight: 700; color: var(--cv-header-bg); border-bottom: 2px solid var(--cv-border); padding-bottom: 10px; margin: 28px 0 14px; }
+.doc-content h2 { font-size: 17px; font-weight: 700; color: var(--cv-header-bg); border-bottom: 1px solid var(--cv-border); padding-bottom: 6px; margin: 24px 0 12px; }
+.doc-content h3 { font-size: 14px; font-weight: 700; color: var(--cv-text-primary); margin: 20px 0 10px; }
+.doc-content h4 { font-size: 13px; font-weight: 600; color: var(--cv-text-muted); margin: 16px 0 8px; text-transform: uppercase; letter-spacing: .5px; }
+.doc-content h5, .doc-content h6 { font-size: 13px; font-weight: 600; color: var(--cv-text-muted); margin: 12px 0 6px; }
+.doc-content > h1:first-child { display: none; }
+.doc-content p  { margin-bottom: 12px; font-size: 14px; }
+.doc-content ul, .doc-content ol { padding-left: 22px; margin-bottom: 12px; }
+.doc-content li { margin-bottom: 4px; font-size: 14px; }
+.doc-content li > ul, .doc-content li > ol { margin-top: 4px; margin-bottom: 0; }
+.doc-content strong { font-weight: 700; color: var(--cv-text-primary); }
+.doc-content em { color: var(--cv-text-muted); }
+.doc-content hr { border: none; border-top: 1px solid var(--cv-border); margin: 20px 0; }
+
+/* Blockquote */
+.doc-content blockquote {
+  border-left: 3px solid var(--cv-header-bg);
+  background: #FFF8F8;
+  padding: 12px 16px;
+  margin: 14px 0;
+  border-radius: 0 6px 6px 0;
+  font-size: 13px; color: #7F1D1D; font-style: italic;
+}
+.doc-content blockquote p { margin: 0; }
+
+/* Tabelas */
+.doc-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 14px 0;
+  font-size: 13px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+.doc-content thead tr { background: #F9FAFB; border-bottom: 2px solid var(--cv-border); }
+.doc-content thead th {
+  padding: 10px 14px; text-align: left;
+  font-weight: 600; font-size: 12px; letter-spacing: .3px;
+  color: var(--cv-text-primary);
+}
+.doc-content tbody tr:hover { background: #F3F4F6; }
+.doc-content td {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--cv-border);
+  vertical-align: top;
+}
+.doc-content tbody tr:last-child td { border-bottom: none; }
+
+/* Código inline */
+.doc-content code {
+  font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+  font-size: 12px;
+  background: #FEE2E2;
+  color: #991B1B;
+  padding: 2px 6px; border-radius: 4px;
+}
+
+/* Bloco de código */
+.doc-content pre {
+  background: #1A1A1A;
+  border-radius: 8px;
+  padding: 18px 20px;
+  overflow-x: auto;
+  margin: 14px 0;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.3);
+  border-left: 3px solid var(--cv-header-bg);
+}
+.doc-content pre code {
+  background: transparent; color: #E8EDF4;
+  font-size: 12px; line-height: 1.65;
+  padding: 0; border-radius: 0;
+}
+
+/* highlight.js tokens */
+.hljs-keyword  { color: #F87171; }
+.hljs-string   { color: #86EFAC; }
+.hljs-comment  { color: #6B7280; font-style: italic; }
+.hljs-number   { color: #FCD34D; }
+.hljs-built_in { color: #93C5FD; }
+.hljs-title    { color: #C4B5FD; }
+.hljs-operator { color: #F9A825; }
+.hljs-type     { color: #67E8F9; }
+
+/* ── Botões ─────────────────────────────────────────────────────────── */
+.btn-primary {
+  background: var(--cv-accent-red); color: #fff;
+  border: none; border-radius: 6px; padding: 7px 16px;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  font-family: inherit; letter-spacing: .3px;
+  text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  transition: background .15s;
+}
+.btn-primary:hover { background: #7F1D1D; text-decoration: none; color: #fff; }
+.btn-outline {
+  background: transparent; color: var(--cv-text-primary);
+  border: 1.5px solid var(--cv-border); border-radius: 6px; padding: 6px 14px;
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  font-family: inherit; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: border-color .15s;
+}
+.btn-outline:hover { border-color: #aaa; text-decoration: none; color: var(--cv-text-primary); }
+
+/* ── Index ──────────────────────────────────────────────────────────── */
+.index-hero {
+  background: linear-gradient(135deg, #7F1D1D 0%, #991B1B 100%);
+  color: #fff; padding: 36px 28px 28px; border-radius: 8px; margin-bottom: 24px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
+}
+.index-hero h1 { font-size: 22px; font-weight: 800; margin: 0 0 6px; }
+.index-hero p  { font-size: 13px; opacity: .8; margin: 0 0 20px; }
+.stats-bar { display: flex; gap: 12px; flex-wrap: wrap; }
+.stat {
+  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2);
+  border-radius: 8px; padding: 10px 18px; text-align: center; min-width: 100px;
+}
+.stat-n  { font-size: 22px; font-weight: 800; }
+.stat-lb { font-size: 11px; opacity: .75; text-transform: uppercase; letter-spacing: .5px; }
+
+.group { margin-bottom: 28px; }
+.group-header {
+  display: flex; align-items: center; gap: 10px;
+  border-left: 4px solid var(--cv-header-bg);
+  padding-left: 14px; margin-bottom: 12px;
+}
+.group-badge {
+  font-size: 10px; font-weight: 700; letter-spacing: .8px;
+  text-transform: uppercase; padding: 3px 9px; border-radius: 4px; color: #fff;
+}
+.group-count { color: var(--cv-text-muted); font-size: 12px; }
+
+.doc-list { display: grid; gap: 8px; }
+.doc-link {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--cv-card-bg); border: 1px solid var(--cv-border);
+  border-radius: 8px; padding: 12px 16px;
+  text-decoration: none; color: var(--cv-text-primary);
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+  transition: box-shadow .15s, transform .15s;
+}
+.doc-link:hover {
+  box-shadow: 0 4px 14px rgba(0,0,0,.1); transform: translateY(-1px);
+  text-decoration: none; color: var(--cv-text-primary);
+}
+.doc-link-icon {
+  flex-shrink: 0; width: 40px; height: 40px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+}
+.doc-link-text  { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.doc-link-title { font-weight: 600; font-size: 13px; }
+.doc-link-meta  { font-size: 11px; color: var(--cv-text-muted); }
+.doc-link-badge { flex-shrink: 0; }
+
+.doc-figure img {
+  width: 100%; display: block; border-radius: 8px;
+  border: 1px solid var(--cv-border);
+  box-shadow: 0 2px 12px rgba(0,0,0,.1);
+}
+.doc-figure figcaption {
+  font-size: 12px; color: var(--cv-text-muted);
+  margin-top: 10px; text-align: center; line-height: 1.5;
+}
+
+@media (max-width: 768px) {
+  .app-shell { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .main-content { padding: 16px; }
+}
+
+/* ── Relatório de Testes (estilo Dashboard) ─────────────────────────── */
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;
+  margin-bottom: 20px;
+}
+.kpi-card {
+  background: var(--cv-card-bg); border: 1px solid var(--cv-border);
+  border-radius: 12px; padding: 1.25rem; display: flex; gap: 14px;
+  align-items: flex-start; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.kpi-icon {
+  width: 44px; height: 44px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.kpi-valor { font-size: 1.6rem; font-weight: 800; line-height: 1; }
+.kpi-label {
+  font-size: 0.75rem; color: var(--cv-text-muted); margin-top: 4px;
+  text-transform: uppercase; letter-spacing: .5px;
+}
+.kpi-sub { font-size: 0.72rem; color: #9CA3AF; margin-top: 2px; }
+
+.actions-bar {
+  display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px;
+}
+.bug-alert {
+  background: #FFF8F8; border: 1px solid #FECACA; border-left: 4px solid var(--cv-accent-red);
+  border-radius: 8px; padding: 16px 20px; margin: 16px 0;
+}
+.bug-alert strong { color: #991B1B; }
+.screenshot-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px; margin-top: 12px;
+}
+.screenshot-item {
+  border: 1px solid var(--cv-border); border-radius: 8px; overflow: hidden;
+  background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.screenshot-item img { width: 100%; display: block; }
+.screenshot-caption {
+  padding: 10px 12px; font-size: 11px; color: var(--cv-text-muted);
+  border-top: 1px solid var(--cv-border);
+}
+.playwright-frame-wrap {
+  border: 1px solid var(--cv-border); border-radius: 8px; overflow: hidden;
+  background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.08);
+  margin-top: 12px;
+}
+.playwright-frame-wrap iframe {
+  width: 100%; height: calc(100vh - 180px); min-height: 600px; border: none; display: block;
+}
+.env-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+@media (max-width: 900px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- ── Sidebar ─────────────────────────────────────────────── -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-badge">CV</div>
+        <div class="brand-text">
+          <span class="brand-name">CreditVision</span>
+          <span class="brand-proto">PROTÓTIPO</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <p class="nav-group-label">NAVEGAÇÃO</p>
+        <a class="nav-item" href="index.html">
+          <span class="nav-icon">📋</span>
+          <span>Índice Geral</span>
+        </a>
+        <div class="nav-subitems"><p class="nav-subgroup-label">ÉPICO / FEATURES</p><a class="nav-subitem" href="EPIC_01_CreditVision_Consulta_Score_v1.0.html" title="Épico 01 — Consulta Score">
+        <span class="nav-icon">🗺️</span><span>Épico 01 — Consulta Score</span></a><a class="nav-subitem" href="FEATURE_CV-F01_Consulta_Score_API.html" title="F01 · Consulta Score API">
+        <span class="nav-icon">⚡</span><span>F01 · Consulta Score API</span></a><a class="nav-subitem" href="FEATURE_CV-F02_Painel_Analitico.html" title="F02 · Painel Analítico">
+        <span class="nav-icon">⚡</span><span>F02 · Painel Analítico</span></a><a class="nav-subitem" href="FEATURE_CV-F03_Alertas_Monitoramento.html" title="F03 · Alertas">
+        <span class="nav-icon">⚡</span><span>F03 · Alertas</span></a><p class="nav-subgroup-label">USER STORY BACKEND</p><a class="nav-subitem" href="US_Backend_CV-F01-US-BE-01_Consulta_Score.html" title="BE01 · Consulta Score">
+        <span class="nav-icon">⚙️</span><span>BE01 · Consulta Score</span></a><a class="nav-subitem" href="US_Backend_CV-F01-US-BE-02_Autenticacao.html" title="BE02 · Autenticação">
+        <span class="nav-icon">⚙️</span><span>BE02 · Autenticação</span></a><a class="nav-subitem" href="US_Backend_CV-F02-US-BE-01_Historico_Consultas.html" title="BE03 · Histórico">
+        <span class="nav-icon">⚙️</span><span>BE03 · Histórico</span></a><a class="nav-subitem" href="US_Backend_CV-F02-US-BE-02_Gestao_Perfis.html" title="BE04 · Gestão Perfis">
+        <span class="nav-icon">⚙️</span><span>BE04 · Gestão Perfis</span></a><a class="nav-subitem" href="US_Backend_CV-F03-US-BE-01_Monitoramentos_Job.html" title="BE05 · Monitoramento">
+        <span class="nav-icon">⚙️</span><span>BE05 · Monitoramento</span></a><p class="nav-subgroup-label">USER STORY FRONTEND</p><a class="nav-subitem" href="US_Frontend_CV-F01-US-FE-01_Formulario_Consulta.html" title="FE01 · Formulário">
+        <span class="nav-icon">🖥️</span><span>FE01 · Formulário</span></a><a class="nav-subitem" href="US_Frontend_CV-F01-US-FE-02_Exibicao_Resultado.html" title="FE02 · Resultado">
+        <span class="nav-icon">🖥️</span><span>FE02 · Resultado</span></a><a class="nav-subitem" href="US_Frontend_CV-F02-US-FE-01_Login_Autenticacao.html" title="FE03 · Login">
+        <span class="nav-icon">🖥️</span><span>FE03 · Login</span></a><a class="nav-subitem" href="US_Frontend_CV-F02-US-FE-02_Painel_Score.html" title="FE04 · Painel Score">
+        <span class="nav-icon">🖥️</span><span>FE04 · Painel Score</span></a><a class="nav-subitem" href="US_Frontend_CV-F02-US-FE-03_Historico_Filtros.html" title="FE05 · Histórico">
+        <span class="nav-icon">🖥️</span><span>FE05 · Histórico</span></a><a class="nav-subitem active" href="US_Frontend_CV-F03-US-FE-01_Gestao_Monitoramentos.html" title="FE06 · Monitoramentos">
+        <span class="nav-icon">🖥️</span><span>FE06 · Monitoramentos</span></a><p class="nav-subgroup-label">QUALIDADE & DADOS</p><a class="nav-subitem" href="DATAFORGE_CreditVision_Massa_SQL.html" title="DataForge · SQL">
+        <span class="nav-icon">🗄️</span><span>DataForge · SQL</span></a><a class="nav-subitem" href="GHERKIN_CreditVision_Cenarios_BDD.html" title="Gherkin · BDD">
+        <span class="nav-icon">🧪</span><span>Gherkin · BDD</span></a><a class="nav-subitem" href="EVIDENCIAS_TESTES_CreditVision.html" title="Evidências de Testes">
+        <span class="nav-icon">📸</span><span>Evidências de Testes</span></a><p class="nav-subgroup-label">REFERÊNCIA VISUAL</p><a class="nav-subitem" href="index.html#visualizador-dependencias" title="Visualizador de Dependências">
+        <span class="nav-icon">🔗</span><span>Visualizador de Dependências</span></a></div>
+        <p class="nav-group-label">ENGENHARIA REVERSA</p><a class="nav-item" href="../Engenharia Reversa/architecture/Home.html" title="Ponto de entrada da engenharia reversa">
+      <span class="nav-icon">🏠</span>
+      <span>Hub As-Is</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/Tech_Stack_Decisions.html" title="Stack, decisões e débitos técnicos">
+      <span class="nav-icon">⚙️</span>
+      <span>Tech Stack & ADRs</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/Architecture_CreditVision_As_Is.html" title="Documento completo com sidebar">
+      <span class="nav-icon">📋</span>
+      <span>Architecture As-Is</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/diagrams/C4-L1_Contexto.html" title="Personas e sistemas externos">
+      <span class="nav-icon">🌐</span>
+      <span>C4 L1 — Contexto</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/diagrams/C4-L2_Containers.html" title="Angular, Spring Boot, PostgreSQL">
+      <span class="nav-icon">📦</span>
+      <span>C4 L2 — Containers</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/diagrams/C4-L3_Componentes.html" title="Hexagonal backend + features Angular">
+      <span class="nav-icon">🧩</span>
+      <span>C4 L3 — Componentes</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/diagrams/ER_Entidades.html" title="4 tabelas Flyway + relacionamentos">
+      <span class="nav-icon">🗄</span>
+      <span>Diagrama ER</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/diagrams/DataFlow_ConsultaScore.html" title="Cache → Bureau → Persistência">
+      <span class="nav-icon">🔄</span>
+      <span>Fluxo Consulta Score</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/diagrams/Leadtime_Fluxo.html" title="Pipeline · bugs funcionais que passam liso">
+      <span class="nav-icon">⏱</span>
+      <span>Leadtime Fluxo</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/diagrams/Infraestrutura.html" title="Local, Docker, segurança, testes">
+      <span class="nav-icon">🏗</span>
+      <span>Infraestrutura</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/diagrams/Rede.html" title="Portas e protocolos">
+      <span class="nav-icon">🔗</span>
+      <span>Diagrama de Rede</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/c4l4/CreditVision_C4L4_All_Modules.html" title="Contratos e classes navegáveis">
+      <span class="nav-icon">🔬</span>
+      <span>C4 L4 — All Modules</span>
+    </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-footer-text">
+          Solution Center Un2 · 2026<br>
+          Bureau de Crédito — Demo
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── Main ─────────────────────────────────────────────────── -->
+    <div class="main-area">
+
+      <!-- Header -->
+      <header class="top-header">
+        <div class="page-title">FE06 · Monitoramentos</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="badge badge-story-fe">USER STORY — FRONTEND</span>
+          <span class="header-tag">Bureau de Crédito — Demo</span>
+        </div>
+      </header>
+
+      <!-- Conteúdo -->
+      <main class="main-content">
+        
+    <div class="doc-title-card">
+      <h1>US Frontend — CV-F03-US-FE-01 — Tela de Gestão de Monitoramentos</h1>
+      <div class="doc-meta">
+        <span>📅 16 de junho de 2026</span>
+        <span>📄 US_Frontend_CV-F03-US-FE-01_Gestao_Monitoramentos.md</span>
+        <span>🏷️ USER STORY — FRONTEND</span>
+      </div>
+    </div>
+    <div class="cv-card">
+      <div class="doc-content"><h1>US Frontend — CV-F03-US-FE-01 — Tela de Gestão de Monitoramentos</h1>
+<blockquote>
+<p>Documento elaborado com agente <strong>Escritor Front</strong> — Solution Center UpStream
+Feature Pai: CV-F03 | Data: 08/06/2026 | Versão: 1.0</p>
+</blockquote>
+<hr>
+<h2>1. IDENTIFICAÇÃO</h2>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>ID</strong></td>
+<td>CV-F03-US-FE-01</td>
+</tr>
+<tr>
+<td><strong>Épico</strong></td>
+<td>CV-EPIC-01 — CreditVision</td>
+</tr>
+<tr>
+<td><strong>Feature</strong></td>
+<td>CV-F03 — Alertas de Monitoramento</td>
+</tr>
+<tr>
+<td><strong>US Backend Relacionada</strong></td>
+<td>CV-F03-US-BE-01 (CRUD /api/v1/monitoramento)</td>
+</tr>
+<tr>
+<td><strong>Complexidade</strong></td>
+<td>Grande (G) — 13 Story Points / ~18h</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>Especificado</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>2. USER STORY</h2>
+<blockquote>
+<p><strong>Como</strong> analista de crédito,
+<strong>Quero</strong> gerenciar meus monitoramentos de documentos (criar, listar, desativar),
+<strong>Para que</strong> eu seja alertado quando o score de um documento cair abaixo do limite que configurei.</p>
+</blockquote>
+<hr>
+<h2>3. DESCRIÇÃO</h2>
+<p>Tela completa de gestão de monitoramentos com listagem em cards (desktop) / lista (mobile), formulário de criação em dialog Material, status em tempo real (badge colorido) e histórico de alertas por monitoramento. Integrado com NgRx store para gerenciar estado.</p>
+<hr>
+<h2>4. LAYOUT DA TELA</h2>
+<pre><code>┌─────────────────────────────────────────────────────────────┐
+│  Monitoramentos                    [+ Novo Monitoramento]    │
+├─────────────────────────────────────────────────────────────┤
+│  ┌──────────────────────────┐  ┌──────────────────────────┐ │
+│  │ 529.***.***-25   CPF     │  │ 33.***.***/0001-**  CNPJ │ │
+│  │ Threshold: 600           │  │ Threshold: 500           │ │
+│  │ Último score: 742        │  │ Último score: 480        │ │
+│  │ [● MONITORANDO]          │  │ [⚠ EM ALERTA]            │ │
+│  │ alertas@empresa.com      │  │ risco@empresa.com        │ │
+│  │ [Ver alertas] [Desativar]│  │ [Ver alertas] [Desativar]│ │
+│  └──────────────────────────┘  └──────────────────────────┘ │
+│                                                             │
+│  ┌──────────────────────────┐                              │
+│  │ 011.***.***-28   CPF     │                              │
+│  │ [✕ INATIVO]              │                              │
+│  └──────────────────────────┘                              │
+└─────────────────────────────────────────────────────────────┘
+</code></pre>
+<hr>
+<h2>5. ESPECIFICAÇÃO TÉCNICA</h2>
+<h3>5.1 TypeScript — Interfaces</h3>
+<pre><code class="language-typescript">interface Monitoramento {
+  id: string;
+  documentoMask: string;
+  tipoDocumento: &#39;CPF&#39; | &#39;CNPJ&#39;;
+  threshold: number;
+  emailAlerta: string;
+  status: &#39;MONITORANDO&#39; | &#39;EM_ALERTA&#39; | &#39;INATIVO&#39;;
+  ultimoScore: number | null;
+  ultimoAlerta: string | null;   // ISO 8601
+  criadoEm: string;
+}
+
+interface NovoMonitoramentoForm {
+  documento: string;
+  tipoDocumento: &#39;CPF&#39; | &#39;CNPJ&#39;;
+  threshold: number;
+  emailAlerta: string;
+}
+
+interface MonitoramentoState {
+  monitoramentos: Monitoramento[];
+  loading: boolean;
+  saving: boolean;
+  error: string | null;
+}
+</code></pre>
+<h3>5.2 MonitoramentoListComponent</h3>
+<pre><code class="language-typescript">@Component({
+  selector: &#39;cv-monitoramento-list&#39;,
+  standalone: true,
+  imports: [
+    CommonModule, MatCardModule, MatButtonModule, MatChipsModule,
+    MatDialogModule, MatIconModule, MatTooltipModule
+  ],
+  template: `...`,
+  styleUrl: &#39;./monitoramento-list.component.scss&#39;
+})
+export class MonitoramentoListComponent implements OnInit {
+  monitoramentos$ = this.store.select(selectMonitoramentos);
+  isLoading$      = this.store.select(selectMonitoramentoLoading);
+
+  ngOnInit() {
+    this.store.dispatch(MonitoramentoActions.load());
+  }
+
+  abrirNovoDialog() {
+    this.dialog.open(NovoMonitoramentoDialogComponent, {
+      width: &#39;480px&#39;,
+      disableClose: true,
+    }).afterClosed().subscribe(criado =&gt; {
+      if (criado) this.store.dispatch(MonitoramentoActions.load());
+    });
+  }
+
+  verAlertas(id: string) {
+    this.router.navigate([&#39;/monitoramento&#39;, id, &#39;alertas&#39;]);
+  }
+
+  desativar(id: string, documentoMask: string) {
+    this.dialog.open(ConfirmDialogComponent, {
+      data: { mensagem: `Desativar monitoramento de ${documentoMask}?` }
+    }).afterClosed().subscribe(confirmado =&gt; {
+      if (confirmado) this.store.dispatch(MonitoramentoActions.desativar({ id }));
+    });
+  }
+
+  statusConfig(status: Monitoramento[&#39;status&#39;]) {
+    return {
+      MONITORANDO: { icon: &#39;circle&#39;, color: &#39;#4CAF50&#39;, label: &#39;Monitorando&#39; },
+      EM_ALERTA:   { icon: &#39;warning&#39;, color: &#39;#FF9800&#39;, label: &#39;Em Alerta&#39; },
+      INATIVO:     { icon: &#39;cancel&#39;, color: &#39;#9E9E9E&#39;, label: &#39;Inativo&#39; },
+    }[status];
+  }
+}
+</code></pre>
+<h3>5.3 NovoMonitoramentoDialogComponent</h3>
+<pre><code class="language-typescript">@Component({
+  selector: &#39;cv-novo-monitoramento-dialog&#39;,
+  standalone: true,
+  imports: [ReactiveFormsModule, MatDialogModule, MatFormFieldModule,
+            MatInputModule, MatSliderModule, MatButtonModule, NgxMaskDirective],
+  template: `
+    &lt;h2 mat-dialog-title&gt;Novo Monitoramento&lt;/h2&gt;
+    &lt;mat-dialog-content&gt;
+      &lt;form [formGroup]=&quot;form&quot;&gt;
+        &lt;mat-form-field appearance=&quot;outline&quot; class=&quot;full-width&quot;&gt;
+          &lt;mat-label&gt;CPF ou CNPJ&lt;/mat-label&gt;
+          &lt;input matInput formControlName=&quot;documento&quot;
+                 [mask]=&quot;isCpf ? &#39;000.000.000-00&#39; : &#39;00.000.000/0000-00&#39;&quot; /&gt;
+          &lt;mat-error *ngIf=&quot;form.get(&#39;documento&#39;)?.hasError(&#39;documentoInvalido&#39;)&quot;&gt;
+            CPF ou CNPJ inválido
+          &lt;/mat-error&gt;
+        &lt;/mat-form-field&gt;
+
+        &lt;mat-form-field appearance=&quot;outline&quot; class=&quot;full-width&quot;&gt;
+          &lt;mat-label&gt;Threshold de Alerta ({{ form.get(&#39;threshold&#39;)?.value }} pts)&lt;/mat-label&gt;
+          &lt;input matInput type=&quot;number&quot; formControlName=&quot;threshold&quot; min=&quot;300&quot; max=&quot;900&quot; step=&quot;10&quot; /&gt;
+          &lt;mat-hint&gt;Score mínimo antes de disparar o alerta. Faixa: 300–900&lt;/mat-hint&gt;
+          &lt;mat-error *ngIf=&quot;form.get(&#39;threshold&#39;)?.hasError(&#39;min&#39;)&quot;&gt;Mínimo 300&lt;/mat-error&gt;
+          &lt;mat-error *ngIf=&quot;form.get(&#39;threshold&#39;)?.hasError(&#39;max&#39;)&quot;&gt;Máximo 900&lt;/mat-error&gt;
+        &lt;/mat-form-field&gt;
+
+        &lt;mat-form-field appearance=&quot;outline&quot; class=&quot;full-width&quot;&gt;
+          &lt;mat-label&gt;E-mail para alerta&lt;/mat-label&gt;
+          &lt;input matInput type=&quot;email&quot; formControlName=&quot;emailAlerta&quot; /&gt;
+          &lt;mat-error *ngIf=&quot;form.get(&#39;emailAlerta&#39;)?.hasError(&#39;email&#39;)&quot;&gt;E-mail inválido&lt;/mat-error&gt;
+        &lt;/mat-form-field&gt;
+
+        &lt;cv-alert type=&quot;error&quot; *ngIf=&quot;savingError$ | async as erro&quot;&gt;{{ erro }}&lt;/cv-alert&gt;
+      &lt;/form&gt;
+    &lt;/mat-dialog-content&gt;
+    &lt;mat-dialog-actions align=&quot;end&quot;&gt;
+      &lt;button mat-button mat-dialog-close&gt;Cancelar&lt;/button&gt;
+      &lt;button mat-raised-button color=&quot;primary&quot; (click)=&quot;salvar()&quot;
+              [disabled]=&quot;saving$ | async&quot;&gt;
+        &lt;mat-spinner diameter=&quot;18&quot; *ngIf=&quot;saving$ | async; else salvarText&quot;&gt;&lt;/mat-spinner&gt;
+        &lt;ng-template #salvarText&gt;Salvar&lt;/ng-template&gt;
+      &lt;/button&gt;
+    &lt;/mat-dialog-actions&gt;
+  `
+})
+export class NovoMonitoramentoDialogComponent {
+  saving$     = this.store.select(selectMonitoramentoSaving);
+  savingError$ = this.store.select(selectMonitoramentoSavingError);
+
+  form = this.fb.group({
+    documento:    [&#39;&#39;, [Validators.required, documentoValidator()]],
+    threshold:    [600, [Validators.required, Validators.min(300), Validators.max(900)]],
+    emailAlerta:  [&#39;&#39;, [Validators.required, Validators.email]],
+  });
+
+  get isCpf() { return (this.form.get(&#39;documento&#39;)?.value || &#39;&#39;).replace(/\D/g, &#39;&#39;).length &lt;= 11; }
+
+  salvar() {
+    if (this.form.invalid) { this.form.markAllAsTouched(); return; }
+    const raw = this.form.value;
+    this.store.dispatch(MonitoramentoActions.criar({
+      payload: {
+        documento: raw.documento!.replace(/\D/g, &#39;&#39;),
+        tipoDocumento: this.isCpf ? &#39;CPF&#39; : &#39;CNPJ&#39;,
+        threshold: raw.threshold!,
+        emailAlerta: raw.emailAlerta!,
+      }
+    }));
+    // Effect fecha o dialog ao sucesso
+  }
+}
+</code></pre>
+<h3>5.4 Template de Cards</h3>
+<pre><code class="language-html">&lt;div class=&quot;monitoramento-page&quot;&gt;
+  &lt;div class=&quot;page-header&quot;&gt;
+    &lt;h2 class=&quot;mat-headline-6&quot;&gt;Monitoramentos&lt;/h2&gt;
+    &lt;button mat-raised-button color=&quot;primary&quot; (click)=&quot;abrirNovoDialog()&quot;&gt;
+      &lt;mat-icon&gt;add&lt;/mat-icon&gt; Novo Monitoramento
+    &lt;/button&gt;
+  &lt;/div&gt;
+
+  &lt;mat-progress-bar *ngIf=&quot;isLoading$ | async&quot; mode=&quot;indeterminate&quot;&gt;&lt;/mat-progress-bar&gt;
+
+  &lt;div class=&quot;cards-grid&quot; *ngIf=&quot;monitoramentos$ | async as lista; else semDados&quot;&gt;
+    &lt;mat-card *ngFor=&quot;let m of lista&quot;
+              class=&quot;monit-card&quot;
+              [class.card-alerta]=&quot;m.status === &#39;EM_ALERTA&#39;&quot;
+              [class.card-inativo]=&quot;m.status === &#39;INATIVO&#39;&quot;&gt;
+      &lt;mat-card-header&gt;
+        &lt;mat-card-title&gt;{{ m.documentoMask }}&lt;/mat-card-title&gt;
+        &lt;mat-card-subtitle&gt;{{ m.tipoDocumento }}&lt;/mat-card-subtitle&gt;
+        &lt;mat-chip class=&quot;status-chip&quot;
+                  [style.background-color]=&quot;statusConfig(m.status).color&quot;&gt;
+          &lt;mat-icon&gt;{{ statusConfig(m.status).icon }}&lt;/mat-icon&gt;
+          {{ statusConfig(m.status).label }}
+        &lt;/mat-chip&gt;
+      &lt;/mat-card-header&gt;
+      &lt;mat-card-content&gt;
+        &lt;p&gt;&lt;strong&gt;Threshold:&lt;/strong&gt; {{ m.threshold }} pts&lt;/p&gt;
+        &lt;p&gt;&lt;strong&gt;Último score:&lt;/strong&gt; {{ m.ultimoScore ?? &#39;—&#39; }}&lt;/p&gt;
+        &lt;p&gt;&lt;strong&gt;E-mail alerta:&lt;/strong&gt; {{ m.emailAlerta }}&lt;/p&gt;
+        &lt;p *ngIf=&quot;m.ultimoAlerta&quot;&gt;&lt;strong&gt;Último alerta:&lt;/strong&gt;
+          {{ m.ultimoAlerta | date:&#39;dd/MM/yy HH:mm&#39; }}&lt;/p&gt;
+      &lt;/mat-card-content&gt;
+      &lt;mat-card-actions *ngIf=&quot;m.status !== &#39;INATIVO&#39;&quot;&gt;
+        &lt;button mat-button (click)=&quot;verAlertas(m.id)&quot;&gt;Ver alertas&lt;/button&gt;
+        &lt;button mat-button color=&quot;warn&quot; (click)=&quot;desativar(m.id, m.documentoMask)&quot;&gt;
+          Desativar
+        &lt;/button&gt;
+      &lt;/mat-card-actions&gt;
+    &lt;/mat-card&gt;
+  &lt;/div&gt;
+
+  &lt;ng-template #semDados&gt;
+    &lt;div class=&quot;no-data&quot; *ngIf=&quot;!(isLoading$ | async)&quot;&gt;
+      &lt;mat-icon&gt;monitor_heart&lt;/mat-icon&gt;
+      &lt;p&gt;Nenhum monitoramento cadastrado.&lt;/p&gt;
+      &lt;button mat-raised-button color=&quot;primary&quot; (click)=&quot;abrirNovoDialog()&quot;&gt;
+        Criar primeiro monitoramento
+      &lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/ng-template&gt;
+&lt;/div&gt;
+</code></pre>
+<h3>5.5 SCSS</h3>
+<pre><code class="language-scss">.monitoramento-page   { padding: 1.5rem; max-width: 1200px; margin: 0 auto; }
+.page-header          { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+.cards-grid           { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+.monit-card           { border-radius: 12px; transition: box-shadow 0.2s; }
+.monit-card:hover     { box-shadow: 0 6px 24px rgba(0,0,0,0.15); }
+.card-alerta          { border-left: 4px solid #FF9800; }
+.card-inativo         { opacity: 0.6; }
+.status-chip          { margin-left: auto; color: white; font-weight: 600; }
+.no-data              { text-align: center; padding: 4rem 0; color: #9E9E9E; }
+.no-data mat-icon     { font-size: 64px; height: 64px; width: 64px; }
+
+@media (max-width: 600px) {
+  .cards-grid { grid-template-columns: 1fr; }
+}
+</code></pre>
+<h3>5.6 Acessibilidade (WCAG 2.1 AA)</h3>
+<ul>
+<li>Cards com <code>role=&quot;article&quot;</code> e <code>aria-label</code> com documento mascarado e status</li>
+<li>Status com ícone + texto (não apenas cor)</li>
+<li>Dialog com <code>aria-labelledby</code> e <code>aria-modal=&quot;true&quot;</code></li>
+<li>Confirmação de desativação via dialog (previne ações acidentais)</li>
+<li>Threshold input com <code>aria-valuemin=&quot;300&quot;</code> e <code>aria-valuemax=&quot;900&quot;</code></li>
+</ul>
+<h3>5.7 Testes Unitários</h3>
+<pre><code class="language-typescript">describe(&#39;MonitoramentoListComponent&#39;, () =&gt; {
+  it(&#39;deve carregar monitoramentos na inicialização&#39;, () =&gt; {
+    const dispatchSpy = spyOn(store, &#39;dispatch&#39;);
+    component.ngOnInit();
+    expect(dispatchSpy).toHaveBeenCalledWith(MonitoramentoActions.load());
+  });
+
+  it(&#39;deve abrir dialog ao clicar em Novo Monitoramento&#39;, () =&gt; {
+    const openSpy = spyOn(dialog, &#39;open&#39;);
+    component.abrirNovoDialog();
+    expect(openSpy).toHaveBeenCalledWith(NovoMonitoramentoDialogComponent, jasmine.any(Object));
+  });
+
+  it(&#39;deve exibir status correto para cada estado&#39;, () =&gt; {
+    expect(component.statusConfig(&#39;MONITORANDO&#39;).label).toBe(&#39;Monitorando&#39;);
+    expect(component.statusConfig(&#39;EM_ALERTA&#39;).label).toBe(&#39;Em Alerta&#39;);
+    expect(component.statusConfig(&#39;INATIVO&#39;).label).toBe(&#39;Inativo&#39;);
+  });
+});
+
+describe(&#39;NovoMonitoramentoDialogComponent&#39;, () =&gt; {
+  it(&#39;deve ser inválido com threshold &lt; 300&#39;, () =&gt; {
+    component.form.patchValue({ threshold: 200 });
+    expect(component.form.get(&#39;threshold&#39;)?.hasError(&#39;min&#39;)).toBeTrue();
+  });
+
+  it(&#39;deve despachar MonitoramentoActions.criar com dados corretos&#39;, () =&gt; {
+    const dispatchSpy = spyOn(store, &#39;dispatch&#39;);
+    component.form.setValue({ documento: &#39;52998224725&#39;, threshold: 600, emailAlerta: &#39;a@b.com&#39; });
+    component.salvar();
+    expect(dispatchSpy).toHaveBeenCalledWith(MonitoramentoActions.criar(jasmine.any(Object)));
+  });
+});
+</code></pre>
+<hr>
+<h2>6. CRITÉRIOS DE ACEITE</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Critério</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CA-01</td>
+<td>Monitoramentos listados em cards com status visual</td>
+</tr>
+<tr>
+<td>CA-02</td>
+<td>Card EM_ALERTA tem destaque visual (borda laranja)</td>
+</tr>
+<tr>
+<td>CA-03</td>
+<td>Formulário valida CPF/CNPJ, threshold e e-mail</td>
+</tr>
+<tr>
+<td>CA-04</td>
+<td>Threshold &lt; 300 ou &gt; 900 exibe erro de validação</td>
+</tr>
+<tr>
+<td>CA-05</td>
+<td>Documento duplicado exibe erro 409 do backend</td>
+</tr>
+<tr>
+<td>CA-06</td>
+<td>Desativar exige confirmação via dialog</td>
+</tr>
+<tr>
+<td>CA-07</td>
+<td>Cards inativos exibidos com opacidade reduzida sem botões de ação</td>
+</tr>
+<tr>
+<td>CA-08</td>
+<td>Estado vazio exibe CTA para criar primeiro monitoramento</td>
+</tr>
+<tr>
+<td>CA-09</td>
+<td>Responsivo: 1 coluna em mobile, grid em desktop</td>
+</tr>
+</tbody></table>
+<hr>
+<p><em>Escritor Front — Solution Center Un2 | CreditVision MVP</em></p>
+</div>
+    </div>
+      </main>
+
+    </div>
+  </div></body>
+</html>

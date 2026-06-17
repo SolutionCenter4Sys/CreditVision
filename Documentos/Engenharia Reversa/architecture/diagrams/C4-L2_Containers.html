@@ -1,0 +1,163 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C4 Level 2 — Containers — CreditVision</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+:root {
+  --cv-header-bg:#7B1F1F;--cv-sidebar-bg:#1A1A1A;--cv-sidebar-hover:#2A2A2A;
+  --cv-accent-red:#B71C1C;--cv-accent-green:#27AE60;--cv-accent-orange:#E67E22;
+  --cv-content-bg:#F4F5F7;--cv-card-bg:#FFFFFF;--cv-text-primary:#1A1A1A;
+  --cv-text-muted:#6B7280;--cv-border:#E5E7EB;--cv-sidebar-w:220px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Inter',system-ui,sans-serif;font-size:14px;line-height:1.6;color:var(--cv-text-primary);background:var(--cv-content-bg)}
+a{color:var(--cv-accent-red);text-decoration:none}a:hover{text-decoration:underline}
+.app-shell{display:grid;grid-template-columns:var(--cv-sidebar-w) 1fr;min-height:100vh}
+.sidebar{background:var(--cv-sidebar-bg);color:#fff;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sidebar-brand{display:flex;align-items:center;gap:10px;padding:18px 16px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+.brand-badge{width:36px;height:36px;background:var(--cv-header-bg);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;flex-shrink:0}
+.brand-text{display:flex;flex-direction:column;gap:3px}
+.brand-name{font-weight:700;font-size:15px}
+.brand-proto{display:inline-flex;padding:2px 7px;border-radius:12px;font-size:10px;font-weight:600;background:#FEF3C7;color:#92400E;border:1px solid #FDE68A;width:fit-content}
+.sidebar-nav{flex:1;padding:12px 0}
+.nav-group-label{font-size:10px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,.35);text-transform:uppercase;margin:14px 16px 4px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 16px;border-radius:6px;margin:1px 8px;font-size:13px;color:rgba(255,255,255,.65);text-decoration:none;transition:all .15s}
+.nav-item:hover{background:var(--cv-sidebar-hover);color:#fff;text-decoration:none}
+.nav-item.active{background:var(--cv-header-bg);color:#fff;font-weight:600}
+.nav-icon{font-size:16px;width:18px;text-align:center;flex-shrink:0}
+.nav-subitems{margin:2px 8px 12px 8px;padding-left:10px;border-left:2px solid rgba(255,255,255,.1)}
+.nav-subgroup-label{font-size:9px;font-weight:700;letter-spacing:.8px;color:rgba(255,255,255,.28);text-transform:uppercase;margin:10px 8px 4px 14px}
+.nav-subitem{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 18px;border-radius:6px;margin:1px 4px;font-size:12px;color:rgba(255,255,255,.55);text-decoration:none;transition:all .15s}
+.nav-subitem:hover{background:var(--cv-sidebar-hover);color:#fff;text-decoration:none}
+.nav-subitem.active{background:rgba(123,31,31,.55);color:#fff;font-weight:600}
+.nav-subitem .nav-icon{font-size:13px;width:16px}
+.sidebar-footer{border-top:1px solid rgba(255,255,255,.08);padding:12px 16px}
+.sidebar-footer-text{font-size:11px;color:rgba(255,255,255,.35);line-height:1.5}
+.main-area{display:flex;flex-direction:column;min-height:100vh}
+.top-header{background:var(--cv-header-bg);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:52px;position:sticky;top:0;z-index:50;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.page-title{font-weight:600;font-size:14px}
+.header-tag{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600}
+.main-content{flex:1;padding:24px;background:var(--cv-content-bg)}
+.cv-card{background:var(--cv-card-bg);border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.08);padding:24px;margin-bottom:20px}
+.doc-title-card{background:linear-gradient(135deg,#7F1D1D 0%,#991B1B 100%);color:#fff;border-radius:8px;padding:24px 28px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.doc-title-card h1{font-size:20px;font-weight:700;margin:0 0 8px;color:#fff}
+.doc-meta{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:rgba(255,255,255,.75)}
+.section-title{font-size:14px;font-weight:700;color:var(--cv-text-primary);margin:0 0 16px;padding-bottom:10px;border-bottom:1px solid var(--cv-border)}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:600}
+.badge-info{background:#DBEAFE;color:#1E40AF}
+.badge-arch{background:#FEE2E2;color:#991B1B;border:1px solid #FECACA}
+.badge-aprovado{background:#D1FAE5;color:#065F46}
+.badge-alerta{background:#FEE2E2;color:#991B1B}
+.badge-moderado{background:#FEF3C7;color:#92400E}
+.btn-outline{background:transparent;color:var(--cv-text-primary);border:1.5px solid var(--cv-border);border-radius:6px;padding:6px 14px;font-size:13px;font-weight:500;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn-outline:hover{border-color:#aaa;text-decoration:none;color:var(--cv-text-primary)}
+.index-hero{background:linear-gradient(135deg,#7F1D1D 0%,#991B1B 100%);color:#fff;padding:36px 28px;border-radius:8px;margin-bottom:24px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.index-hero h1{font-size:22px;font-weight:800;margin:0 0 6px}
+.index-hero p{font-size:13px;opacity:.85;margin:0 0 20px}
+.stats-bar{display:flex;gap:12px;flex-wrap:wrap}
+.stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:10px 18px;text-align:center;min-width:100px}
+.stat-n{font-size:22px;font-weight:800}.stat-lb{font-size:11px;opacity:.75;text-transform:uppercase;letter-spacing:.5px}
+.group{margin-bottom:28px}
+.group-header{display:flex;align-items:center;gap:10px;border-left:4px solid var(--cv-header-bg);padding-left:14px;margin-bottom:12px}
+.group-badge{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:3px 9px;border-radius:4px;color:#fff;background:var(--cv-header-bg)}
+.group-count{color:var(--cv-text-muted);font-size:12px}
+.doc-list{display:grid;gap:8px}
+.doc-link{display:flex;align-items:center;gap:14px;background:var(--cv-card-bg);border:1px solid var(--cv-border);border-radius:8px;padding:12px 16px;text-decoration:none;color:var(--cv-text-primary);box-shadow:0 1px 4px rgba(0,0,0,.06);transition:box-shadow .15s,transform .15s}
+.doc-link:hover{box-shadow:0 4px 14px rgba(0,0,0,.1);transform:translateY(-1px);text-decoration:none;color:var(--cv-text-primary)}
+.doc-link-icon{flex-shrink:0;width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;background:#7F1D1D14;color:#7F1D1D}
+.doc-link-text{display:flex;flex-direction:column;gap:2px;flex:1}
+.doc-link-title{font-weight:600;font-size:13px}
+.doc-link-meta{font-size:11px;color:var(--cv-text-muted)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.card{background:var(--cv-card-bg);border:1px solid var(--cv-border);border-radius:8px;padding:20px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.card h3{color:var(--cv-header-bg);margin-bottom:10px;font-size:14px;font-weight:700}
+.card p,.card li{color:var(--cv-text-muted);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08);background:#fff}
+th{background:#F9FAFB;color:var(--cv-text-primary);padding:10px 14px;text-align:left;border-bottom:2px solid var(--cv-border);font-weight:600;font-size:12px}
+td{padding:9px 14px;border-bottom:1px solid var(--cv-border);color:var(--cv-text-muted);vertical-align:top}
+tbody tr:hover{background:#F3F4F6}
+code{font-family:Consolas,monospace;font-size:12px;background:#FEE2E2;color:#991B1B;padding:2px 6px;border-radius:4px}
+.diagram-wrap{padding:8px 0;overflow-x:auto}
+.box{display:inline-block;border-radius:8px;padding:14px 18px;text-align:center;font-size:12px;font-weight:600;min-width:120px;border:2px solid;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.box-person{background:#F3F4F6;border-color:#9CA3AF;color:#374151}
+.box-system{background:#FFF8F8;border-color:var(--cv-header-bg);color:#7F1D1D}
+.box-container{background:#fff;border-color:var(--cv-accent-green);color:#065F46}
+.box-ext{background:#EFF6FF;border-color:#3B82F6;color:#1D4ED8}
+.box-db{background:#F0FDF4;border-color:#16A34A;color:#166534}
+.arrow{color:var(--cv-header-bg);font-size:1.4rem;margin:0 8px;font-weight:700}
+.sidebar-doc{display:grid;grid-template-columns:240px 1fr;gap:20px;align-items:start}
+.sidebar-doc nav{background:var(--cv-card-bg);border:1px solid var(--cv-border);border-radius:8px;padding:12px 0;position:sticky;top:76px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.sidebar-doc nav a{display:block;padding:9px 16px;color:var(--cv-text-muted);font-size:13px;border-left:3px solid transparent;text-decoration:none}
+.sidebar-doc nav a:hover,.sidebar-doc nav a.active{color:var(--cv-header-bg);border-left-color:var(--cv-header-bg);background:#FFF8F8;text-decoration:none}
+.sidebar-doc main h2{color:var(--cv-header-bg);margin:28px 0 12px;font-size:17px;padding-bottom:6px;border-bottom:1px solid var(--cv-border)}
+.sidebar-doc main h2:first-child{margin-top:0}
+.preview-box{background:#fff;border:1px solid var(--cv-border);border-radius:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.preview-toolbar{padding:12px 16px;background:#F9FAFB;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--cv-border)}
+.preview-toolbar select{flex:1;padding:8px;border:1px solid var(--cv-border);border-radius:6px;font-family:inherit;font-size:13px}
+.preview-box iframe{width:100%;height:420px;border:none;background:#fff}
+.doc-figure img{width:100%;display:block;border-radius:8px;border:1px solid var(--cv-border);box-shadow:0 2px 12px rgba(0,0,0,.1)}
+.doc-figure figcaption{font-size:12px;color:var(--cv-text-muted);margin-top:10px;text-align:center;line-height:1.5}
+.c4-layout{display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:start}
+.c4-sidebar{background:var(--cv-card-bg);border:1px solid var(--cv-border);border-radius:8px;padding:12px 0;position:sticky;top:76px;max-height:calc(100vh - 100px);overflow-y:auto;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.c4-sidebar input{width:calc(100% - 24px);margin:0 12px 10px;padding:8px 10px;border:1px solid var(--cv-border);border-radius:6px;font-family:inherit;font-size:13px}
+.c4-sidebar a{display:block;padding:8px 16px;color:var(--cv-text-muted);font-size:13px;border-left:3px solid transparent;text-decoration:none}
+.c4-sidebar a:hover,.c4-sidebar a.active{color:var(--cv-header-bg);border-left-color:var(--cv-header-bg);background:#FFF8F8;text-decoration:none}
+.c4-content h2{color:var(--cv-header-bg);margin:0 0 14px;font-size:17px;padding-bottom:6px;border-bottom:1px solid var(--cv-border)}
+.mod-section{margin-bottom:36px;scroll-margin-top:80px}
+.hidden{display:none!important}
+@media(max-width:768px){.app-shell{grid-template-columns:1fr}.sidebar{display:none}.sidebar-doc,.c4-layout{grid-template-columns:1fr}.sidebar-doc nav,.c4-sidebar{position:static}}
+</style></head><body>
+<div class="app-shell">
+<aside class="sidebar">
+  <div class="sidebar-brand"><div class="brand-badge">CV</div><div class="brand-text"><span class="brand-name">CreditVision</span><span class="brand-proto">PROTÓTIPO</span></div></div>
+  <nav class="sidebar-nav"><p class="nav-group-label">NAVEGAÇÃO</p>
+<a class="nav-item" href="../../../HTML/index.html"><span class="nav-icon">📋</span><span>Índice Geral</span></a>
+<div class="nav-subitems"><p class="nav-subgroup-label">ÉPICO / FEATURES</p><a class="nav-subitem" href="../../../HTML/EPIC_01_CreditVision_Consulta_Score_v1.0.html" title="Épico 01 — Consulta Score">
+        <span class="nav-icon">🗺️</span><span>Épico 01 — Consulta Score</span></a><a class="nav-subitem" href="../../../HTML/FEATURE_CV-F01_Consulta_Score_API.html" title="F01 · Consulta Score API">
+        <span class="nav-icon">⚡</span><span>F01 · Consulta Score API</span></a><a class="nav-subitem" href="../../../HTML/FEATURE_CV-F02_Painel_Analitico.html" title="F02 · Painel Analítico">
+        <span class="nav-icon">⚡</span><span>F02 · Painel Analítico</span></a><a class="nav-subitem" href="../../../HTML/FEATURE_CV-F03_Alertas_Monitoramento.html" title="F03 · Alertas">
+        <span class="nav-icon">⚡</span><span>F03 · Alertas</span></a><p class="nav-subgroup-label">USER STORY BACKEND</p><a class="nav-subitem" href="../../../HTML/US_Backend_CV-F01-US-BE-01_Consulta_Score.html" title="BE01 · Consulta Score">
+        <span class="nav-icon">⚙️</span><span>BE01 · Consulta Score</span></a><a class="nav-subitem" href="../../../HTML/US_Backend_CV-F01-US-BE-02_Autenticacao.html" title="BE02 · Autenticação">
+        <span class="nav-icon">⚙️</span><span>BE02 · Autenticação</span></a><a class="nav-subitem" href="../../../HTML/US_Backend_CV-F02-US-BE-01_Historico_Consultas.html" title="BE03 · Histórico">
+        <span class="nav-icon">⚙️</span><span>BE03 · Histórico</span></a><a class="nav-subitem" href="../../../HTML/US_Backend_CV-F02-US-BE-02_Gestao_Perfis.html" title="BE04 · Gestão Perfis">
+        <span class="nav-icon">⚙️</span><span>BE04 · Gestão Perfis</span></a><a class="nav-subitem" href="../../../HTML/US_Backend_CV-F03-US-BE-01_Monitoramentos_Job.html" title="BE05 · Monitoramento">
+        <span class="nav-icon">⚙️</span><span>BE05 · Monitoramento</span></a><p class="nav-subgroup-label">USER STORY FRONTEND</p><a class="nav-subitem" href="../../../HTML/US_Frontend_CV-F01-US-FE-01_Formulario_Consulta.html" title="FE01 · Formulário">
+        <span class="nav-icon">🖥️</span><span>FE01 · Formulário</span></a><a class="nav-subitem" href="../../../HTML/US_Frontend_CV-F01-US-FE-02_Exibicao_Resultado.html" title="FE02 · Resultado">
+        <span class="nav-icon">🖥️</span><span>FE02 · Resultado</span></a><a class="nav-subitem" href="../../../HTML/US_Frontend_CV-F02-US-FE-01_Login_Autenticacao.html" title="FE03 · Login">
+        <span class="nav-icon">🖥️</span><span>FE03 · Login</span></a><a class="nav-subitem" href="../../../HTML/US_Frontend_CV-F02-US-FE-02_Painel_Score.html" title="FE04 · Painel Score">
+        <span class="nav-icon">🖥️</span><span>FE04 · Painel Score</span></a><a class="nav-subitem" href="../../../HTML/US_Frontend_CV-F02-US-FE-03_Historico_Filtros.html" title="FE05 · Histórico">
+        <span class="nav-icon">🖥️</span><span>FE05 · Histórico</span></a><a class="nav-subitem" href="../../../HTML/US_Frontend_CV-F03-US-FE-01_Gestao_Monitoramentos.html" title="FE06 · Monitoramentos">
+        <span class="nav-icon">🖥️</span><span>FE06 · Monitoramentos</span></a><p class="nav-subgroup-label">QUALIDADE & DADOS</p><a class="nav-subitem" href="../../../HTML/DATAFORGE_CreditVision_Massa_SQL.html" title="DataForge · SQL">
+        <span class="nav-icon">🗄️</span><span>DataForge · SQL</span></a><a class="nav-subitem" href="../../../HTML/GHERKIN_CreditVision_Cenarios_BDD.html" title="Gherkin · BDD">
+        <span class="nav-icon">🧪</span><span>Gherkin · BDD</span></a><a class="nav-subitem" href="../../../HTML/EVIDENCIAS_TESTES_CreditVision.html" title="Evidências de Testes">
+        <span class="nav-icon">📸</span><span>Evidências de Testes</span></a><p class="nav-subgroup-label">REFERÊNCIA VISUAL</p><a class="nav-subitem" href="../../../HTML/index.html#visualizador-dependencias" title="Visualizador de Dependências">
+        <span class="nav-icon">🔗</span><span>Visualizador de Dependências</span></a></div>
+<p class="nav-group-label">ENGENHARIA REVERSA</p><a class="nav-item" href="../Home.html" title="Ponto de entrada da engenharia reversa"><span class="nav-icon">🏠</span><span>Hub As-Is</span></a><a class="nav-item" href="../Tech_Stack_Decisions.html" title="Stack, decisões e débitos técnicos"><span class="nav-icon">⚙️</span><span>Tech Stack & ADRs</span></a><a class="nav-item" href="../Architecture_CreditVision_As_Is.html" title="Documento completo com sidebar"><span class="nav-icon">📋</span><span>Architecture As-Is</span></a><a class="nav-item" href="../diagrams/C4-L1_Contexto.html" title="Personas e sistemas externos"><span class="nav-icon">🌐</span><span>C4 L1 — Contexto</span></a><a class="nav-item active" href="../diagrams/C4-L2_Containers.html" title="Angular, Spring Boot, PostgreSQL"><span class="nav-icon">📦</span><span>C4 L2 — Containers</span></a><a class="nav-item" href="../diagrams/C4-L3_Componentes.html" title="Hexagonal backend + features Angular"><span class="nav-icon">🧩</span><span>C4 L3 — Componentes</span></a><a class="nav-item" href="../diagrams/ER_Entidades.html" title="4 tabelas Flyway + relacionamentos"><span class="nav-icon">🗄️</span><span>Diagrama ER</span></a><a class="nav-item" href="../diagrams/DataFlow_ConsultaScore.html" title="Cache → Bureau → Persistência"><span class="nav-icon">🔄</span><span>Fluxo Consulta Score</span></a><a class="nav-item" href="../diagrams/Leadtime_Fluxo.html" title="Pipeline Solution Center · bugs que passam liso"><span class="nav-icon">⏱</span><span>Leadtime Fluxo</span></a><a class="nav-item" href="../diagrams/Infraestrutura.html" title="Local, Docker, segurança, testes"><span class="nav-icon">🏗️</span><span>Infraestrutura</span></a><a class="nav-item" href="../diagrams/Rede.html" title="Portas e protocolos"><span class="nav-icon">🔗</span><span>Diagrama de Rede</span></a><a class="nav-item" href="../c4l4/CreditVision_C4L4_All_Modules.html" title="Contratos e classes navegáveis"><span class="nav-icon">🔬</span><span>C4 L4 — All Modules</span></a></nav>
+  <div class="sidebar-footer"><div class="sidebar-footer-text">Solution Center Un2 · 2026<br>Engenharia Reversa As-Is</div></div>
+</aside>
+<div class="main-area">
+  <header class="top-header"><div class="page-title">C4 Level 2 — Containers</div>
+    <div style="display:flex;gap:8px;align-items:center"><span class="badge badge-arch">AS-IS / C4</span><span class="header-tag">Bureau de Crédito — Demo</span></div>
+  </header>
+  <main class="main-content"><div class="doc-title-card"><h1>C4 Level 2 — Containers</h1><div class="doc-meta"><span>📐 Diagrama C4 / As-Is</span></div></div>
+<div class="cv-card diagram-wrap">
+  <p style="color:var(--cv-text-muted);margin-bottom:24px">Aplicações executáveis, data stores e comunicação entre containers</p>
+  <div style="display:flex;flex-wrap:wrap;gap:20px;justify-content:center;margin-bottom:32px">
+    <div class="box box-container" style="min-width:160px">🌐 SPA Angular 17<br>:4200<br><small>Standalone + Material</small></div>
+    <span class="arrow" style="align-self:center">HTTPS/REST<br>JWT Bearer</span>
+    <div class="box box-container" style="min-width:160px">☕ Spring Boot 3.2<br>:8080<br><small>Hexagonal + JWT</small></div>
+    <span class="arrow" style="align-self:center">JDBC</span>
+    <div class="box box-db" style="min-width:140px">🐘 PostgreSQL 16<br>creditvision_db<br><small>Flyway V1/V2</small></div>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:20px;justify-content:center;margin-bottom:24px">
+    <div class="box box-container">📦 mock-server Node<br><small>Demo alternativa</small></div>
+    <div class="box box-container" style="border-color:var(--cv-header-bg);color:#7F1D1D">💾 Cache in-memory<br><small>RedisCacheAdapter</small></div>
+    <div class="box box-ext">🏛 Mock Bureau<br><small>MockBureauAdapter</small></div>
+  </div>
+  <table><tr><th>Container</th><th>Tecnologia</th><th>Responsabilidade</th></tr>
+  <tr><td>creditvision-frontend</td><td>Angular 17.3</td><td>UI: login, consulta, resultado, histórico, dashboard</td></tr>
+  <tr><td>creditvision-backend</td><td>Java 21 / Spring Boot</td><td>API REST, auth JWT, score, monitoramento</td></tr>
+  <tr><td>PostgreSQL</td><td>16 + Flyway</td><td>Persistência: usuários, consultas, monitoramentos</td></tr>
+  <tr><td>mock-server</td><td>Node/Express</td><td>Backend alternativo para demo sem Java</td></tr></table>
+</div></main>
+</div></div></body></html>

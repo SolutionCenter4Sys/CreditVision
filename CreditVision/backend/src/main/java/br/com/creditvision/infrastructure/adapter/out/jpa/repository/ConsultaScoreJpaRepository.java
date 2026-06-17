@@ -19,10 +19,10 @@ public interface ConsultaScoreJpaRepository extends JpaRepository<ConsultaScoreE
     @Query("""
         SELECT c FROM ConsultaScoreEntity c
         WHERE c.usuarioId = :usuarioId
-          AND (:dataInicio IS NULL OR c.createdAt >= :dataInicio)
-          AND (:dataFim    IS NULL OR c.createdAt <= :dataFim)
-          AND (:tipo       IS NULL OR c.tipoDocumento = :tipo)
-          AND (:faixa      IS NULL OR c.faixa = :faixa)
+          AND (CAST(:dataInicio AS timestamp) IS NULL OR c.createdAt >= :dataInicio)
+          AND (CAST(:dataFim    AS timestamp) IS NULL OR c.createdAt <= :dataFim)
+          AND (CAST(:tipo       AS string)    IS NULL OR c.tipoDocumento = :tipo)
+          AND (CAST(:faixa      AS string)    IS NULL OR c.faixa = :faixa)
     """)
     Page<ConsultaScoreEntity> buscarPorUsuario(
             @Param("usuarioId")  UUID usuarioId,
@@ -36,10 +36,10 @@ public interface ConsultaScoreJpaRepository extends JpaRepository<ConsultaScoreE
     // Query para admin — vê todos os registros
     @Query("""
         SELECT c FROM ConsultaScoreEntity c
-        WHERE (:dataInicio IS NULL OR c.createdAt >= :dataInicio)
-          AND (:dataFim    IS NULL OR c.createdAt <= :dataFim)
-          AND (:tipo       IS NULL OR c.tipoDocumento = :tipo)
-          AND (:faixa      IS NULL OR c.faixa = :faixa)
+        WHERE (CAST(:dataInicio AS timestamp) IS NULL OR c.createdAt >= :dataInicio)
+          AND (CAST(:dataFim    AS timestamp) IS NULL OR c.createdAt <= :dataFim)
+          AND (CAST(:tipo       AS string)    IS NULL OR c.tipoDocumento = :tipo)
+          AND (CAST(:faixa      AS string)    IS NULL OR c.faixa = :faixa)
     """)
     Page<ConsultaScoreEntity> buscarTodos(
             @Param("dataInicio") LocalDateTime dataInicio,

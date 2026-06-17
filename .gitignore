@@ -58,6 +58,8 @@ bin/
 # ─────────────────────────────────────────────────────────────
 postgres-data/
 redis-data/
+CreditVision/backend/data/
+CreditVision/mock-server/data/
 
 # ─────────────────────────────────────────────────────────────
 #  LOGS E TEMPORÁRIOS

@@ -1,0 +1,908 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="cv-spa-nav.js"></script>
+  <title>Evidências de Testes — CreditVision</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --cv-header-bg:    #7B1F1F;
+  --cv-sidebar-bg:   #1A1A1A;
+  --cv-sidebar-hover:#2A2A2A;
+  --cv-accent-red:   #B71C1C;
+  --cv-accent-green: #27AE60;
+  --cv-accent-orange:#E67E22;
+  --cv-content-bg:   #F4F5F7;
+  --cv-card-bg:      #FFFFFF;
+  --cv-text-primary: #1A1A1A;
+  --cv-text-muted:   #6B7280;
+  --cv-border:       #E5E7EB;
+  --cv-sidebar-w:    220px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--cv-text-primary);
+  background: var(--cv-content-bg);
+}
+
+a { color: var(--cv-accent-red); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ── App Shell ──────────────────────────────────────────────────────── */
+.app-shell {
+  display: grid;
+  grid-template-columns: var(--cv-sidebar-w) 1fr;
+  min-height: 100vh;
+}
+
+/* ── Sidebar ────────────────────────────────────────────────────────── */
+.sidebar {
+  background: var(--cv-sidebar-bg);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #333 transparent;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 16px 14px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.brand-badge {
+  width: 36px; height: 36px;
+  background: var(--cv-header-bg);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 13px; color: #fff;
+  flex-shrink: 0; letter-spacing: .5px;
+}
+.brand-text  { display: flex; flex-direction: column; gap: 3px; }
+.brand-name  { font-weight: 700; font-size: 15px; letter-spacing: .3px; }
+.brand-proto {
+  display: inline-flex; align-items: center;
+  padding: 2px 7px; border-radius: 12px;
+  font-size: 10px; font-weight: 600; letter-spacing: .3px;
+  background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A;
+  width: fit-content;
+}
+
+/* Nav */
+.sidebar-nav { flex: 1; padding: 12px 0; }
+
+.nav-group-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 1px;
+  color: rgba(255,255,255,.35); text-transform: uppercase;
+  margin: 14px 16px 4px;
+}
+
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 16px; border-radius: 6px;
+  margin: 1px 8px; cursor: pointer;
+  font-size: 13px; color: rgba(255,255,255,.65);
+  text-decoration: none; transition: all .15s;
+}
+.nav-item:hover { background: var(--cv-sidebar-hover); color: #fff; text-decoration: none; }
+.nav-item.active { background: var(--cv-header-bg); color: #fff; font-weight: 600; }
+.nav-icon { font-size: 16px; width: 18px; text-align: center; flex-shrink: 0; }
+
+/* Subitens do Índice Geral */
+.nav-subitems {
+  margin: 2px 8px 12px 8px;
+  padding-left: 10px;
+  border-left: 2px solid rgba(255,255,255,.1);
+}
+.nav-subgroup-label {
+  font-size: 9px; font-weight: 700; letter-spacing: .8px;
+  color: rgba(255,255,255,.28); text-transform: uppercase;
+  margin: 10px 8px 4px 14px;
+}
+.nav-subitem {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 10px 6px 18px; border-radius: 6px;
+  margin: 1px 4px; font-size: 12px;
+  color: rgba(255,255,255,.55); text-decoration: none;
+  transition: all .15s;
+}
+.nav-subitem:hover { background: var(--cv-sidebar-hover); color: #fff; text-decoration: none; }
+.nav-subitem.active { background: rgba(123,31,31,.55); color: #fff; font-weight: 600; }
+.nav-subitem .nav-icon { font-size: 13px; width: 16px; }
+
+/* Footer da sidebar */
+.sidebar-footer {
+  border-top: 1px solid rgba(255,255,255,.08);
+  padding: 12px 16px;
+}
+.sidebar-footer-text {
+  font-size: 11px; color: rgba(255,255,255,.35);
+  line-height: 1.5;
+}
+
+/* ── Área principal ─────────────────────────────────────────────────── */
+.main-area { display: flex; flex-direction: column; min-height: 100vh; }
+
+/* Header superior */
+.top-header {
+  background: var(--cv-header-bg);
+  color: #fff;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24px; height: 52px;
+  position: sticky; top: 0; z-index: 50;
+  box-shadow: 0 1px 4px rgba(0,0,0,.2);
+}
+.page-title { font-weight: 600; font-size: 14px; letter-spacing: .3px; }
+.header-tag {
+  background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.25);
+  color: #fff; padding: 3px 10px; border-radius: 12px;
+  font-size: 11px; font-weight: 600; letter-spacing: .3px;
+}
+
+/* Conteúdo */
+.main-content { flex: 1; padding: 24px; background: var(--cv-content-bg); }
+
+/* ── Cards (cv-card) ────────────────────────────────────────────────── */
+.cv-card {
+  background: var(--cv-card-bg);
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.08);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.doc-title-card {
+  background: linear-gradient(135deg, #7F1D1D 0%, #991B1B 100%);
+  color: #fff; border-radius: 8px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
+}
+.doc-title-card h1 {
+  font-size: 20px; font-weight: 700; margin: 0 0 8px;
+  color: #fff; border: none; padding: 0;
+}
+.doc-meta {
+  display: flex; gap: 16px; flex-wrap: wrap;
+  font-size: 12px; color: rgba(255,255,255,.75);
+}
+.doc-meta span { display: flex; align-items: center; gap: 5px; }
+
+/* ── Section title (igual ao app) ───────────────────────────────────── */
+.section-title {
+  font-size: 14px; font-weight: 700; color: var(--cv-text-primary);
+  margin: 0 0 16px; display: flex; align-items: center; gap: 6px;
+  padding-bottom: 10px; border-bottom: 1px solid var(--cv-border);
+}
+
+/* ── Badges ─────────────────────────────────────────────────────────── */
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 3px 10px; border-radius: 12px;
+  font-size: 11px; font-weight: 600; letter-spacing: .3px;
+}
+.badge-prototipo { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
+.badge-aprovado  { background: #D1FAE5; color: #065F46; }
+.badge-alerta    { background: #FEE2E2; color: #991B1B; }
+.badge-moderado  { background: #FEF3C7; color: #92400E; }
+.badge-info      { background: #DBEAFE; color: #1E40AF; }
+.badge-epic      { background: #EDE9FE; color: #5B21B6; border: 1px solid #C4B5FD; }
+.badge-feature   { background: #DBEAFE; color: #1E40AF; }
+.badge-story-be  { background: #D1FAE5; color: #065F46; }
+.badge-story-fe  { background: #FEF3C7; color: #92400E; }
+.badge-gherkin   { background: #F0FDF4; color: #166534; border: 1px solid #BBF7D0; }
+.badge-sql       { background: #FFF7ED; color: #9A3412; border: 1px solid #FED7AA; }
+.badge-evidencia { background: #F3F4F6; color: #374151; border: 1px solid #D1D5DB; }
+.badge-arch      { background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; }
+
+/* ── Tipografia do documento ────────────────────────────────────────── */
+.doc-content h1 { font-size: 22px; font-weight: 700; color: var(--cv-header-bg); border-bottom: 2px solid var(--cv-border); padding-bottom: 10px; margin: 28px 0 14px; }
+.doc-content h2 { font-size: 17px; font-weight: 700; color: var(--cv-header-bg); border-bottom: 1px solid var(--cv-border); padding-bottom: 6px; margin: 24px 0 12px; }
+.doc-content h3 { font-size: 14px; font-weight: 700; color: var(--cv-text-primary); margin: 20px 0 10px; }
+.doc-content h4 { font-size: 13px; font-weight: 600; color: var(--cv-text-muted); margin: 16px 0 8px; text-transform: uppercase; letter-spacing: .5px; }
+.doc-content h5, .doc-content h6 { font-size: 13px; font-weight: 600; color: var(--cv-text-muted); margin: 12px 0 6px; }
+.doc-content > h1:first-child { display: none; }
+.doc-content p  { margin-bottom: 12px; font-size: 14px; }
+.doc-content ul, .doc-content ol { padding-left: 22px; margin-bottom: 12px; }
+.doc-content li { margin-bottom: 4px; font-size: 14px; }
+.doc-content li > ul, .doc-content li > ol { margin-top: 4px; margin-bottom: 0; }
+.doc-content strong { font-weight: 700; color: var(--cv-text-primary); }
+.doc-content em { color: var(--cv-text-muted); }
+.doc-content hr { border: none; border-top: 1px solid var(--cv-border); margin: 20px 0; }
+
+/* Blockquote */
+.doc-content blockquote {
+  border-left: 3px solid var(--cv-header-bg);
+  background: #FFF8F8;
+  padding: 12px 16px;
+  margin: 14px 0;
+  border-radius: 0 6px 6px 0;
+  font-size: 13px; color: #7F1D1D; font-style: italic;
+}
+.doc-content blockquote p { margin: 0; }
+
+/* Tabelas */
+.doc-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 14px 0;
+  font-size: 13px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+.doc-content thead tr { background: #F9FAFB; border-bottom: 2px solid var(--cv-border); }
+.doc-content thead th {
+  padding: 10px 14px; text-align: left;
+  font-weight: 600; font-size: 12px; letter-spacing: .3px;
+  color: var(--cv-text-primary);
+}
+.doc-content tbody tr:hover { background: #F3F4F6; }
+.doc-content td {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--cv-border);
+  vertical-align: top;
+}
+.doc-content tbody tr:last-child td { border-bottom: none; }
+
+/* Código inline */
+.doc-content code {
+  font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+  font-size: 12px;
+  background: #FEE2E2;
+  color: #991B1B;
+  padding: 2px 6px; border-radius: 4px;
+}
+
+/* Bloco de código */
+.doc-content pre {
+  background: #1A1A1A;
+  border-radius: 8px;
+  padding: 18px 20px;
+  overflow-x: auto;
+  margin: 14px 0;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.3);
+  border-left: 3px solid var(--cv-header-bg);
+}
+.doc-content pre code {
+  background: transparent; color: #E8EDF4;
+  font-size: 12px; line-height: 1.65;
+  padding: 0; border-radius: 0;
+}
+
+/* highlight.js tokens */
+.hljs-keyword  { color: #F87171; }
+.hljs-string   { color: #86EFAC; }
+.hljs-comment  { color: #6B7280; font-style: italic; }
+.hljs-number   { color: #FCD34D; }
+.hljs-built_in { color: #93C5FD; }
+.hljs-title    { color: #C4B5FD; }
+.hljs-operator { color: #F9A825; }
+.hljs-type     { color: #67E8F9; }
+
+/* ── Botões ─────────────────────────────────────────────────────────── */
+.btn-primary {
+  background: var(--cv-accent-red); color: #fff;
+  border: none; border-radius: 6px; padding: 7px 16px;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  font-family: inherit; letter-spacing: .3px;
+  text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  transition: background .15s;
+}
+.btn-primary:hover { background: #7F1D1D; text-decoration: none; color: #fff; }
+.btn-outline {
+  background: transparent; color: var(--cv-text-primary);
+  border: 1.5px solid var(--cv-border); border-radius: 6px; padding: 6px 14px;
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  font-family: inherit; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: border-color .15s;
+}
+.btn-outline:hover { border-color: #aaa; text-decoration: none; color: var(--cv-text-primary); }
+
+/* ── Index ──────────────────────────────────────────────────────────── */
+.index-hero {
+  background: linear-gradient(135deg, #7F1D1D 0%, #991B1B 100%);
+  color: #fff; padding: 36px 28px 28px; border-radius: 8px; margin-bottom: 24px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
+}
+.index-hero h1 { font-size: 22px; font-weight: 800; margin: 0 0 6px; }
+.index-hero p  { font-size: 13px; opacity: .8; margin: 0 0 20px; }
+.stats-bar { display: flex; gap: 12px; flex-wrap: wrap; }
+.stat {
+  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2);
+  border-radius: 8px; padding: 10px 18px; text-align: center; min-width: 100px;
+}
+.stat-n  { font-size: 22px; font-weight: 800; }
+.stat-lb { font-size: 11px; opacity: .75; text-transform: uppercase; letter-spacing: .5px; }
+
+.group { margin-bottom: 28px; }
+.group-header {
+  display: flex; align-items: center; gap: 10px;
+  border-left: 4px solid var(--cv-header-bg);
+  padding-left: 14px; margin-bottom: 12px;
+}
+.group-badge {
+  font-size: 10px; font-weight: 700; letter-spacing: .8px;
+  text-transform: uppercase; padding: 3px 9px; border-radius: 4px; color: #fff;
+}
+.group-count { color: var(--cv-text-muted); font-size: 12px; }
+
+.doc-list { display: grid; gap: 8px; }
+.doc-link {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--cv-card-bg); border: 1px solid var(--cv-border);
+  border-radius: 8px; padding: 12px 16px;
+  text-decoration: none; color: var(--cv-text-primary);
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+  transition: box-shadow .15s, transform .15s;
+}
+.doc-link:hover {
+  box-shadow: 0 4px 14px rgba(0,0,0,.1); transform: translateY(-1px);
+  text-decoration: none; color: var(--cv-text-primary);
+}
+.doc-link-icon {
+  flex-shrink: 0; width: 40px; height: 40px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+}
+.doc-link-text  { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.doc-link-title { font-weight: 600; font-size: 13px; }
+.doc-link-meta  { font-size: 11px; color: var(--cv-text-muted); }
+.doc-link-badge { flex-shrink: 0; }
+
+.doc-figure img {
+  width: 100%; display: block; border-radius: 8px;
+  border: 1px solid var(--cv-border);
+  box-shadow: 0 2px 12px rgba(0,0,0,.1);
+}
+.doc-figure figcaption {
+  font-size: 12px; color: var(--cv-text-muted);
+  margin-top: 10px; text-align: center; line-height: 1.5;
+}
+
+@media (max-width: 768px) {
+  .app-shell { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .main-content { padding: 16px; }
+}
+
+/* ── Relatório de Testes (estilo Dashboard) ─────────────────────────── */
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;
+  margin-bottom: 20px;
+}
+.kpi-card {
+  background: var(--cv-card-bg); border: 1px solid var(--cv-border);
+  border-radius: 12px; padding: 1.25rem; display: flex; gap: 14px;
+  align-items: flex-start; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.kpi-icon {
+  width: 44px; height: 44px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.kpi-valor { font-size: 1.6rem; font-weight: 800; line-height: 1; }
+.kpi-label {
+  font-size: 0.75rem; color: var(--cv-text-muted); margin-top: 4px;
+  text-transform: uppercase; letter-spacing: .5px;
+}
+.kpi-sub { font-size: 0.72rem; color: #9CA3AF; margin-top: 2px; }
+
+.actions-bar {
+  display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px;
+}
+.bug-alert {
+  background: #FFF8F8; border: 1px solid #FECACA; border-left: 4px solid var(--cv-accent-red);
+  border-radius: 8px; padding: 16px 20px; margin: 16px 0;
+}
+.bug-alert strong { color: #991B1B; }
+.screenshot-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px; margin-top: 12px;
+}
+.screenshot-item {
+  border: 1px solid var(--cv-border); border-radius: 8px; overflow: hidden;
+  background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.screenshot-item img { width: 100%; display: block; }
+.screenshot-caption {
+  padding: 10px 12px; font-size: 11px; color: var(--cv-text-muted);
+  border-top: 1px solid var(--cv-border);
+}
+.playwright-frame-wrap {
+  border: 1px solid var(--cv-border); border-radius: 8px; overflow: hidden;
+  background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.08);
+  margin-top: 12px;
+}
+.playwright-frame-wrap iframe {
+  width: 100%; height: calc(100vh - 180px); min-height: 600px; border: none; display: block;
+}
+.env-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+@media (max-width: 900px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- ── Sidebar ─────────────────────────────────────────────── -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-badge">CV</div>
+        <div class="brand-text">
+          <span class="brand-name">CreditVision</span>
+          <span class="brand-proto">PROTÓTIPO</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <p class="nav-group-label">NAVEGAÇÃO</p>
+        <a class="nav-item" href="index.html">
+          <span class="nav-icon">📋</span>
+          <span>Índice Geral</span>
+        </a>
+        <div class="nav-subitems"><p class="nav-subgroup-label">ÉPICO / FEATURES</p><a class="nav-subitem" href="EPIC_01_CreditVision_Consulta_Score_v1.0.html" title="Épico 01 — Consulta Score">
+        <span class="nav-icon">🗺️</span><span>Épico 01 — Consulta Score</span></a><a class="nav-subitem" href="FEATURE_CV-F01_Consulta_Score_API.html" title="F01 · Consulta Score API">
+        <span class="nav-icon">⚡</span><span>F01 · Consulta Score API</span></a><a class="nav-subitem" href="FEATURE_CV-F02_Painel_Analitico.html" title="F02 · Painel Analítico">
+        <span class="nav-icon">⚡</span><span>F02 · Painel Analítico</span></a><a class="nav-subitem" href="FEATURE_CV-F03_Alertas_Monitoramento.html" title="F03 · Alertas">
+        <span class="nav-icon">⚡</span><span>F03 · Alertas</span></a><p class="nav-subgroup-label">USER STORY BACKEND</p><a class="nav-subitem" href="US_Backend_CV-F01-US-BE-01_Consulta_Score.html" title="BE01 · Consulta Score">
+        <span class="nav-icon">⚙️</span><span>BE01 · Consulta Score</span></a><a class="nav-subitem" href="US_Backend_CV-F01-US-BE-02_Autenticacao.html" title="BE02 · Autenticação">
+        <span class="nav-icon">⚙️</span><span>BE02 · Autenticação</span></a><a class="nav-subitem" href="US_Backend_CV-F02-US-BE-01_Historico_Consultas.html" title="BE03 · Histórico">
+        <span class="nav-icon">⚙️</span><span>BE03 · Histórico</span></a><a class="nav-subitem" href="US_Backend_CV-F02-US-BE-02_Gestao_Perfis.html" title="BE04 · Gestão Perfis">
+        <span class="nav-icon">⚙️</span><span>BE04 · Gestão Perfis</span></a><a class="nav-subitem" href="US_Backend_CV-F03-US-BE-01_Monitoramentos_Job.html" title="BE05 · Monitoramento">
+        <span class="nav-icon">⚙️</span><span>BE05 · Monitoramento</span></a><p class="nav-subgroup-label">USER STORY FRONTEND</p><a class="nav-subitem" href="US_Frontend_CV-F01-US-FE-01_Formulario_Consulta.html" title="FE01 · Formulário">
+        <span class="nav-icon">🖥️</span><span>FE01 · Formulário</span></a><a class="nav-subitem" href="US_Frontend_CV-F01-US-FE-02_Exibicao_Resultado.html" title="FE02 · Resultado">
+        <span class="nav-icon">🖥️</span><span>FE02 · Resultado</span></a><a class="nav-subitem" href="US_Frontend_CV-F02-US-FE-01_Login_Autenticacao.html" title="FE03 · Login">
+        <span class="nav-icon">🖥️</span><span>FE03 · Login</span></a><a class="nav-subitem" href="US_Frontend_CV-F02-US-FE-02_Painel_Score.html" title="FE04 · Painel Score">
+        <span class="nav-icon">🖥️</span><span>FE04 · Painel Score</span></a><a class="nav-subitem" href="US_Frontend_CV-F02-US-FE-03_Historico_Filtros.html" title="FE05 · Histórico">
+        <span class="nav-icon">🖥️</span><span>FE05 · Histórico</span></a><a class="nav-subitem" href="US_Frontend_CV-F03-US-FE-01_Gestao_Monitoramentos.html" title="FE06 · Monitoramentos">
+        <span class="nav-icon">🖥️</span><span>FE06 · Monitoramentos</span></a><p class="nav-subgroup-label">QUALIDADE & DADOS</p><a class="nav-subitem" href="DATAFORGE_CreditVision_Massa_SQL.html" title="DataForge · SQL">
+        <span class="nav-icon">🗄️</span><span>DataForge · SQL</span></a><a class="nav-subitem" href="GHERKIN_CreditVision_Cenarios_BDD.html" title="Gherkin · BDD">
+        <span class="nav-icon">🧪</span><span>Gherkin · BDD</span></a><a class="nav-subitem active" href="EVIDENCIAS_TESTES_CreditVision.html" title="Evidências de Testes">
+        <span class="nav-icon">📸</span><span>Evidências de Testes</span></a><p class="nav-subgroup-label">REFERÊNCIA VISUAL</p><a class="nav-subitem" href="index.html#visualizador-dependencias" title="Visualizador de Dependências">
+        <span class="nav-icon">🔗</span><span>Visualizador de Dependências</span></a></div>
+        <p class="nav-group-label">ENGENHARIA REVERSA</p><a class="nav-item" href="../Engenharia Reversa/architecture/Home.html" title="Ponto de entrada da engenharia reversa">
+      <span class="nav-icon">🏠</span>
+      <span>Hub As-Is</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/Tech_Stack_Decisions.html" title="Stack, decisões e débitos técnicos">
+      <span class="nav-icon">⚙️</span>
+      <span>Tech Stack & ADRs</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/Architecture_CreditVision_As_Is.html" title="Documento completo com sidebar">
+      <span class="nav-icon">📋</span>
+      <span>Architecture As-Is</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/diagrams/C4-L1_Contexto.html" title="Personas e sistemas externos">
+      <span class="nav-icon">🌐</span>
+      <span>C4 L1 — Contexto</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/diagrams/C4-L2_Containers.html" title="Angular, Spring Boot, PostgreSQL">
+      <span class="nav-icon">📦</span>
+      <span>C4 L2 — Containers</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/diagrams/C4-L3_Componentes.html" title="Hexagonal backend + features Angular">
+      <span class="nav-icon">🧩</span>
+      <span>C4 L3 — Componentes</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/diagrams/ER_Entidades.html" title="4 tabelas Flyway + relacionamentos">
+      <span class="nav-icon">🗄</span>
+      <span>Diagrama ER</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/diagrams/DataFlow_ConsultaScore.html" title="Cache → Bureau → Persistência">
+      <span class="nav-icon">🔄</span>
+      <span>Fluxo Consulta Score</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/diagrams/Leadtime_Fluxo.html" title="Pipeline · bugs funcionais que passam liso">
+      <span class="nav-icon">⏱</span>
+      <span>Leadtime Fluxo</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/diagrams/Infraestrutura.html" title="Local, Docker, segurança, testes">
+      <span class="nav-icon">🏗</span>
+      <span>Infraestrutura</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/diagrams/Rede.html" title="Portas e protocolos">
+      <span class="nav-icon">🔗</span>
+      <span>Diagrama de Rede</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/c4l4/CreditVision_C4L4_All_Modules.html" title="Contratos e classes navegáveis">
+      <span class="nav-icon">🔬</span>
+      <span>C4 L4 — All Modules</span>
+    </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-footer-text">
+          Solution Center Un2 · 2026<br>
+          Bureau de Crédito — Demo
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── Main ─────────────────────────────────────────────────── -->
+    <div class="main-area">
+
+      <!-- Header -->
+      <header class="top-header">
+        <div class="page-title">Evidências de Testes</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="badge badge-evidencia">EVIDÊNCIAS</span>
+          <span class="header-tag">Bureau de Crédito — Demo</span>
+        </div>
+      </header>
+
+      <!-- Conteúdo -->
+      <main class="main-content">
+        
+    <div class="doc-title-card">
+      <h1>Evidências de Testes — CreditVision MVP</h1>
+      <div class="doc-meta">
+        <span>📅 Execução: 09/06/2026</span>
+        <span>🧪 Playwright v1.x · Chromium headless</span>
+        <span>🏷️ EVIDÊNCIAS</span>
+      </div>
+      <div class="env-tags">
+        <span class="badge badge-info">Angular :4200</span>
+        <span class="badge badge-info">Spring Boot :8080</span>
+        <span class="badge badge-info">PostgreSQL</span>
+      </div>
+    </div>
+
+    
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:#16A34A18;color:#16A34A">✅</div>
+        <div>
+          <div class="kpi-valor" style="color:#16A34A">18</div>
+          <div class="kpi-label">Testes Passou</div>
+          <div class="kpi-sub">94,7% de sucesso</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:#DC262618;color:#DC2626">❌</div>
+        <div>
+          <div class="kpi-valor" style="color:#DC2626">1</div>
+          <div class="kpi-label">Teste Falhou</div>
+          <div class="kpi-sub">Bug corrigido (C-IA)</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:#7F1D1D18;color:#7F1D1D">🧪</div>
+        <div>
+          <div class="kpi-valor" style="color:#7F1D1D">19</div>
+          <div class="kpi-label">E2E Automatizados</div>
+          <div class="kpi-sub">Playwright · Chromium</div>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:#1D4ED818;color:#1D4ED8">📋</div>
+        <div>
+          <div class="kpi-valor" style="color:#1D4ED8">22</div>
+          <div class="kpi-label">Cenários BDD</div>
+          <div class="kpi-sub">GherkinFlow · CV-F01/F02/F03</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions-bar">
+      <a class="btn-primary" href="relatorio-playwright.html">▶ Relatório Playwright Interativo</a>
+      <a class="btn-outline" href="index.html">📋 Índice de Documentação</a>
+    </div>
+
+    <div class="cv-card">
+      <div class="doc-content"><h1>Evidências de Testes — CreditVision MVP</h1>
+<p><strong>Data de execução:</strong> 09/06/2026<br><strong>Ambiente:</strong> localhost:4200 (Angular) + localhost:8080 (Spring Boot) + PostgreSQL<br><strong>Framework de Testes:</strong> Playwright v1.x | Chromium headless<br><strong>Total de Cenários BDD:</strong> 22 (GherkinFlow)<br><strong>Cenários Automatizados:</strong> 19 testes E2E  </p>
+<hr>
+<h2>Resultado da Última Execução</h2>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Quantidade</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><span class="badge badge-aprovado">✅ Passou</span></td>
+<td>18</td>
+</tr>
+<tr>
+<td>❌ Falhou</td>
+<td>1 (C-IA — bug de backend corrigido, pendente reinicialização)</td>
+</tr>
+<tr>
+<td><span class="badge badge-info">⏭️ Pulado</span></td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>19</strong></td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Cobertura por Feature</h2>
+<h3>CV-F02 — Autenticação (4/4 ✅)</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Cenário</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>C09-POS</td>
+<td>Login com credenciais válidas redireciona para tela principal</td>
+<td><span class="badge badge-aprovado">✅ PASSOU</span></td>
+</tr>
+<tr>
+<td>C12-NEG</td>
+<td>Login com senha incorreta exibe mensagem de erro</td>
+<td><span class="badge badge-aprovado">✅ PASSOU</span></td>
+</tr>
+<tr>
+<td>C14-NEG</td>
+<td>Acesso direto à rota protegida redireciona para /login</td>
+<td><span class="badge badge-aprovado">✅ PASSOU</span></td>
+</tr>
+<tr>
+<td>C-ACC</td>
+<td>Atalho de demo faz login automaticamente</td>
+<td><span class="badge badge-aprovado">✅ PASSOU</span></td>
+</tr>
+</tbody></table>
+<h3>CV-F01 — Consulta de Score (5/5 ✅)</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Cenário</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>C01-POS</td>
+<td>CPF válido retorna score com protocolo de rastreabilidade</td>
+<td><span class="badge badge-aprovado">✅ PASSOU</span></td>
+</tr>
+<tr>
+<td>C03-POS</td>
+<td>CNPJ válido retorna score empresarial</td>
+<td><span class="badge badge-aprovado">✅ PASSOU</span></td>
+</tr>
+<tr>
+<td>C04-NEG</td>
+<td>CPF com dígitos inválidos é rejeitado pelo formulário</td>
+<td><span class="badge badge-aprovado">✅ PASSOU</span></td>
+</tr>
+<tr>
+<td>C-FIN</td>
+<td>Finalidade MONITORAMENTO exibe painel de monitoramento</td>
+<td><span class="badge badge-aprovado">✅ PASSOU</span></td>
+</tr>
+<tr>
+<td>C-FIN</td>
+<td>Finalidade PARCERIA_COMERCIAL oculta score (LGPD)</td>
+<td><span class="badge badge-aprovado">✅ PASSOU</span></td>
+</tr>
+<tr>
+<td>C-ATALHO</td>
+<td>Atalho de demo preenche CPF automaticamente</td>
+<td><span class="badge badge-aprovado">✅ PASSOU</span></td>
+</tr>
+</tbody></table>
+<h3>CV-F01 — Resultado do Score (4/5 <span class="badge badge-moderado">⚠️</span>)</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Cenário</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>C09-POS</td>
+<td>Gauge exibe score numérico e faixa EXCELENTE</td>
+<td><span class="badge badge-aprovado">✅ PASSOU</span></td>
+</tr>
+<tr>
+<td>C01-POS</td>
+<td>Fatores de risco são exibidos no resultado</td>
+<td><span class="badge badge-aprovado">✅ PASSOU</span></td>
+</tr>
+<tr>
+<td>C-IA</td>
+<td>Explicação IA exibida no resultado</td>
+<td><span class="badge badge-moderado">❌ BUG CORRIGIDO — aguarda reinicialização do backend</td>
+</tr>
+<tr>
+<td>C-PROT</td>
+<td>Protocolo de rastreabilidade exibido</td>
+<td><span class="badge badge-aprovado">✅ PASSOU</span></td>
+</tr>
+<tr>
+<td>C-VOLTAR</td>
+<td>Botão Nova Consulta retorna ao formulário</td>
+<td><span class="badge badge-aprovado">✅ PASSOU</span></td>
+</tr>
+</tbody></table>
+<h3>CV-F02 — Histórico (1/1 ✅)</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Cenário</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>C10-POS</td>
+<td>Histórico carrega tabela com consultas realizadas</td>
+<td><span class="badge badge-aprovado">✅ PASSOU</span></td>
+</tr>
+</tbody></table>
+<h3>CV-F02 — Dashboard (1/1 ✅)</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Cenário</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>C-DASH</td>
+<td>Dashboard exibe métricas e KPIs</td>
+<td><span class="badge badge-aprovado">✅ PASSOU</span></td>
+</tr>
+</tbody></table>
+<h3>CV-F01 — Concessão de Crédito (2/2 ✅)</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Cenário</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>C-CREDITO-POS</td>
+<td>Parecer APROVADO para CPF com score EXCELENTE</td>
+<td><span class="badge badge-aprovado">✅ PASSOU</span></td>
+</tr>
+<tr>
+<td>C-CREDITO-NEG</td>
+<td>Parecer exibido para CPF com score baixo</td>
+<td><span class="badge badge-aprovado">✅ PASSOU</span></td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Bug Identificado e Corrigido</h2>
+<p><strong>Bug:</strong> <code>ScoreJpaAdapter.toModel()</code> descartava o campo <code>explicacaoIA</code> ao persistir no banco, retornando sempre <code>null</code>.<br><strong>Impacto:</strong> Card &quot;Análise Inteligente&quot; nunca exibido no frontend com backend real.<br><strong>Arquivo corrigido:</strong> <code>backend/src/.../ScoreJpaAdapter.java</code><br><strong>Correção:</strong> Adicionado método <code>toModelEnriquecido()</code> que preserva <code>explicacaoIA</code> e <code>fatoresRisco</code> do objeto de entrada.<br><strong>Status:</strong> Corrigido. Requer reinicialização do backend para validação.</p>
+<hr>
+<h2>Dados de Teste Utilizados</h2>
+<table>
+<thead>
+<tr>
+<th>Documento</th>
+<th>Tipo</th>
+<th>Score</th>
+<th>Faixa</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>529.982.247-25</td>
+<td>CPF</td>
+<td>742 pts</td>
+<td>BOM</td>
+<td>Consulta padrão</td>
+</tr>
+<tr>
+<td>111.444.777-35</td>
+<td>CPF</td>
+<td>856 pts</td>
+<td>EXCELENTE</td>
+<td>Gauge e crédito aprovado</td>
+</tr>
+<tr>
+<td>548.631.290/0001-52</td>
+<td>CNPJ</td>
+<td>~540 pts</td>
+<td>REGULAR</td>
+<td>Score empresarial</td>
+</tr>
+<tr>
+<td>12345678900</td>
+<td>CPF</td>
+<td>—</td>
+<td>Inválido</td>
+<td>Validação de formulário</td>
+</tr>
+<tr>
+<td>348.793.815-43</td>
+<td>CPF</td>
+<td>~312 pts</td>
+<td>RUIM</td>
+<td>Fatores de risco</td>
+</tr>
+<tr>
+<td>619.847.253-19</td>
+<td>CPF</td>
+<td>~350 pts</td>
+<td>MUITO RUIM</td>
+<td>Navegação de volta</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Artefatos Gerados</h2>
+<pre><code>Evidências - testes/
+├── EVIDENCIAS_TESTES_CreditVision.md   ← este arquivo
+├── videos/                              ← gravações .webm dos testes que falharam
+├── screenshots/                         ← capturas dos momentos de falha
+└── report/                              ← relatório HTML interativo (Playwright)
+</code></pre>
+<hr>
+<h2>Como Visualizar o Relatório Completo</h2>
+<pre><code class="language-powershell">cd &quot;C:\PROJETOS SOLUTION\CREDITVISION\CreditVision\frontend&quot;
+npx playwright show-report
+</code></pre>
+<hr>
+<p><em>Gerado automaticamente pelo pipeline QA — GherkinFlow + DataForge + Playwright Agent</em><br><em>Solution Center Un2 — BMAD Pipeline Demo</span>| CreditVision MVP</em></p>
+</div>
+    </div>
+
+    
+    <div class="cv-card">
+      <p class="section-title">📸 Screenshots de Falha</p>
+      <div class="screenshot-grid">
+      <div class="screenshot-item">
+        <img src="../Evidências - testes/screenshots/creditvision-CV-F01-%E2%80%94-Resu-00d5e-ltado-cache-miss-garantido--chromium%20-%20test-failed-1.png" alt="CV F01 — Resu 00d5e ltado cache miss garantido " loading="lazy">
+        <div class="screenshot-caption">CV F01 — Resu 00d5e ltado cache miss garantido </div>
+      </div>
+      <div class="screenshot-item">
+        <img src="../Evidências - testes/screenshots/creditvision-CV-F01-%E2%80%94-Resu-00d5e-ltado-cache-miss-garantido--chromium-retry1%20-%20test-failed-1.png" alt="CV F01 — Resu 00d5e ltado cache miss garantido " loading="lazy">
+        <div class="screenshot-caption">CV F01 — Resu 00d5e ltado cache miss garantido </div>
+      </div></div>
+    </div>
+    
+    <div class="cv-card">
+      <p class="section-title">🎬 Gravações de Execução (19)</p>
+      <div class="doc-list"><a class="doc-link" href="../Evidências - testes/videos/CV-F01-%E2%80%94-Conc-4ed51-APROVADO-para-CPF-EXCELENTE.webm" target="_blank" style="padding:10px 14px">
+      <div class="doc-link-icon" style="background:#7F1D1D14;color:#7F1D1D">🎬</div>
+      <div class="doc-link-text"><span class="doc-link-title">CV-F01-—-Conc-4ed51-APROVADO-para-CPF-EXCELENTE</span></div>
+    </a><a class="doc-link" href="../Evidências - testes/videos/CV-F01-%E2%80%94-Conc-c498a-DO-para-CPF-com-score-baixo.webm" target="_blank" style="padding:10px 14px">
+      <div class="doc-link-icon" style="background:#7F1D1D14;color:#7F1D1D">🎬</div>
+      <div class="doc-link-text"><span class="doc-link-title">CV-F01-—-Conc-c498a-DO-para-CPF-com-score-baixo</span></div>
+    </a><a class="doc-link" href="../Evidências - testes/videos/CV-F01-%E2%80%94-Cons-0986a-rotocolo-de-rastreabilidade.webm" target="_blank" style="padding:10px 14px">
+      <div class="doc-link-icon" style="background:#7F1D1D14;color:#7F1D1D">🎬</div>
+      <div class="doc-link-text"><span class="doc-link-title">CV-F01-—-Cons-0986a-rotocolo-de-rastreabilidade</span></div>
+    </a><a class="doc-link" href="../Evidências - testes/videos/CV-F01-%E2%80%94-Cons-61de3-%C3%A9-rejeitado-pelo-formul%C3%A1rio.webm" target="_blank" style="padding:10px 14px">
+      <div class="doc-link-icon" style="background:#7F1D1D14;color:#7F1D1D">🎬</div>
+      <div class="doc-link-text"><span class="doc-link-title">CV-F01-—-Cons-61de3-é-rejeitado-pelo-formulário</span></div>
+    </a><a class="doc-link" href="../Evidências - testes/videos/CV-F01-%E2%80%94-Cons-b34e5-o-retorna-score-empresarial.webm" target="_blank" style="padding:10px 14px">
+      <div class="doc-link-icon" style="background:#7F1D1D14;color:#7F1D1D">🎬</div>
+      <div class="doc-link-text"><span class="doc-link-title">CV-F01-—-Cons-b34e5-o-retorna-score-empresarial</span></div>
+    </a><a class="doc-link" href="../Evidências - testes/videos/CV-F01-%E2%80%94-Cons-b9a4f-PF-automaticamente-no-campo.webm" target="_blank" style="padding:10px 14px">
+      <div class="doc-link-icon" style="background:#7F1D1D14;color:#7F1D1D">🎬</div>
+      <div class="doc-link-text"><span class="doc-link-title">CV-F01-—-Cons-b9a4f-PF-automaticamente-no-campo</span></div>
+    </a><a class="doc-link" href="../Evidências - testes/videos/CV-F01-%E2%80%94-Cons-d1f6c--monitoramento-no-resultado.webm" target="_blank" style="padding:10px 14px">
+      <div class="doc-link-icon" style="background:#7F1D1D14;color:#7F1D1D">🎬</div>
+      <div class="doc-link-text"><span class="doc-link-title">CV-F01-—-Cons-d1f6c--monitoramento-no-resultado</span></div>
+    </a><a class="doc-link" href="../Evidências - testes/videos/CV-F01-%E2%80%94-Cons-e33cd-oculta-score-num%C3%A9rico-LGPD-.webm" target="_blank" style="padding:10px 14px">
+      <div class="doc-link-icon" style="background:#7F1D1D14;color:#7F1D1D">🎬</div>
+      <div class="doc-link-text"><span class="doc-link-title">CV-F01-—-Cons-e33cd-oculta-score-numérico-LGPD-</span></div>
+    </a></div>
+      <p style="font-size:12px;color:var(--cv-text-muted);margin-top:8px">+ 11 vídeos adicionais na pasta <code>videos/</code></p>
+    </div>
+      </main>
+
+    </div>
+  </div></body>
+</html>

@@ -1,0 +1,1287 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="cv-spa-nav.js"></script>
+  <title>Gherkin · BDD — CreditVision</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --cv-header-bg:    #7B1F1F;
+  --cv-sidebar-bg:   #1A1A1A;
+  --cv-sidebar-hover:#2A2A2A;
+  --cv-accent-red:   #B71C1C;
+  --cv-accent-green: #27AE60;
+  --cv-accent-orange:#E67E22;
+  --cv-content-bg:   #F4F5F7;
+  --cv-card-bg:      #FFFFFF;
+  --cv-text-primary: #1A1A1A;
+  --cv-text-muted:   #6B7280;
+  --cv-border:       #E5E7EB;
+  --cv-sidebar-w:    220px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--cv-text-primary);
+  background: var(--cv-content-bg);
+}
+
+a { color: var(--cv-accent-red); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ── App Shell ──────────────────────────────────────────────────────── */
+.app-shell {
+  display: grid;
+  grid-template-columns: var(--cv-sidebar-w) 1fr;
+  min-height: 100vh;
+}
+
+/* ── Sidebar ────────────────────────────────────────────────────────── */
+.sidebar {
+  background: var(--cv-sidebar-bg);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #333 transparent;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 16px 14px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.brand-badge {
+  width: 36px; height: 36px;
+  background: var(--cv-header-bg);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 13px; color: #fff;
+  flex-shrink: 0; letter-spacing: .5px;
+}
+.brand-text  { display: flex; flex-direction: column; gap: 3px; }
+.brand-name  { font-weight: 700; font-size: 15px; letter-spacing: .3px; }
+.brand-proto {
+  display: inline-flex; align-items: center;
+  padding: 2px 7px; border-radius: 12px;
+  font-size: 10px; font-weight: 600; letter-spacing: .3px;
+  background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A;
+  width: fit-content;
+}
+
+/* Nav */
+.sidebar-nav { flex: 1; padding: 12px 0; }
+
+.nav-group-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 1px;
+  color: rgba(255,255,255,.35); text-transform: uppercase;
+  margin: 14px 16px 4px;
+}
+
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 16px; border-radius: 6px;
+  margin: 1px 8px; cursor: pointer;
+  font-size: 13px; color: rgba(255,255,255,.65);
+  text-decoration: none; transition: all .15s;
+}
+.nav-item:hover { background: var(--cv-sidebar-hover); color: #fff; text-decoration: none; }
+.nav-item.active { background: var(--cv-header-bg); color: #fff; font-weight: 600; }
+.nav-icon { font-size: 16px; width: 18px; text-align: center; flex-shrink: 0; }
+
+/* Subitens do Índice Geral */
+.nav-subitems {
+  margin: 2px 8px 12px 8px;
+  padding-left: 10px;
+  border-left: 2px solid rgba(255,255,255,.1);
+}
+.nav-subgroup-label {
+  font-size: 9px; font-weight: 700; letter-spacing: .8px;
+  color: rgba(255,255,255,.28); text-transform: uppercase;
+  margin: 10px 8px 4px 14px;
+}
+.nav-subitem {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 10px 6px 18px; border-radius: 6px;
+  margin: 1px 4px; font-size: 12px;
+  color: rgba(255,255,255,.55); text-decoration: none;
+  transition: all .15s;
+}
+.nav-subitem:hover { background: var(--cv-sidebar-hover); color: #fff; text-decoration: none; }
+.nav-subitem.active { background: rgba(123,31,31,.55); color: #fff; font-weight: 600; }
+.nav-subitem .nav-icon { font-size: 13px; width: 16px; }
+
+/* Footer da sidebar */
+.sidebar-footer {
+  border-top: 1px solid rgba(255,255,255,.08);
+  padding: 12px 16px;
+}
+.sidebar-footer-text {
+  font-size: 11px; color: rgba(255,255,255,.35);
+  line-height: 1.5;
+}
+
+/* ── Área principal ─────────────────────────────────────────────────── */
+.main-area { display: flex; flex-direction: column; min-height: 100vh; }
+
+/* Header superior */
+.top-header {
+  background: var(--cv-header-bg);
+  color: #fff;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24px; height: 52px;
+  position: sticky; top: 0; z-index: 50;
+  box-shadow: 0 1px 4px rgba(0,0,0,.2);
+}
+.page-title { font-weight: 600; font-size: 14px; letter-spacing: .3px; }
+.header-tag {
+  background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.25);
+  color: #fff; padding: 3px 10px; border-radius: 12px;
+  font-size: 11px; font-weight: 600; letter-spacing: .3px;
+}
+
+/* Conteúdo */
+.main-content { flex: 1; padding: 24px; background: var(--cv-content-bg); }
+
+/* ── Cards (cv-card) ────────────────────────────────────────────────── */
+.cv-card {
+  background: var(--cv-card-bg);
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.08);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.doc-title-card {
+  background: linear-gradient(135deg, #7F1D1D 0%, #991B1B 100%);
+  color: #fff; border-radius: 8px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
+}
+.doc-title-card h1 {
+  font-size: 20px; font-weight: 700; margin: 0 0 8px;
+  color: #fff; border: none; padding: 0;
+}
+.doc-meta {
+  display: flex; gap: 16px; flex-wrap: wrap;
+  font-size: 12px; color: rgba(255,255,255,.75);
+}
+.doc-meta span { display: flex; align-items: center; gap: 5px; }
+
+/* ── Section title (igual ao app) ───────────────────────────────────── */
+.section-title {
+  font-size: 14px; font-weight: 700; color: var(--cv-text-primary);
+  margin: 0 0 16px; display: flex; align-items: center; gap: 6px;
+  padding-bottom: 10px; border-bottom: 1px solid var(--cv-border);
+}
+
+/* ── Badges ─────────────────────────────────────────────────────────── */
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 3px 10px; border-radius: 12px;
+  font-size: 11px; font-weight: 600; letter-spacing: .3px;
+}
+.badge-prototipo { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
+.badge-aprovado  { background: #D1FAE5; color: #065F46; }
+.badge-alerta    { background: #FEE2E2; color: #991B1B; }
+.badge-moderado  { background: #FEF3C7; color: #92400E; }
+.badge-info      { background: #DBEAFE; color: #1E40AF; }
+.badge-epic      { background: #EDE9FE; color: #5B21B6; border: 1px solid #C4B5FD; }
+.badge-feature   { background: #DBEAFE; color: #1E40AF; }
+.badge-story-be  { background: #D1FAE5; color: #065F46; }
+.badge-story-fe  { background: #FEF3C7; color: #92400E; }
+.badge-gherkin   { background: #F0FDF4; color: #166534; border: 1px solid #BBF7D0; }
+.badge-sql       { background: #FFF7ED; color: #9A3412; border: 1px solid #FED7AA; }
+.badge-evidencia { background: #F3F4F6; color: #374151; border: 1px solid #D1D5DB; }
+.badge-arch      { background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; }
+
+/* ── Tipografia do documento ────────────────────────────────────────── */
+.doc-content h1 { font-size: 22px; font-weight: 700; color: var(--cv-header-bg); border-bottom: 2px solid var(--cv-border); padding-bottom: 10px; margin: 28px 0 14px; }
+.doc-content h2 { font-size: 17px; font-weight: 700; color: var(--cv-header-bg); border-bottom: 1px solid var(--cv-border); padding-bottom: 6px; margin: 24px 0 12px; }
+.doc-content h3 { font-size: 14px; font-weight: 700; color: var(--cv-text-primary); margin: 20px 0 10px; }
+.doc-content h4 { font-size: 13px; font-weight: 600; color: var(--cv-text-muted); margin: 16px 0 8px; text-transform: uppercase; letter-spacing: .5px; }
+.doc-content h5, .doc-content h6 { font-size: 13px; font-weight: 600; color: var(--cv-text-muted); margin: 12px 0 6px; }
+.doc-content > h1:first-child { display: none; }
+.doc-content p  { margin-bottom: 12px; font-size: 14px; }
+.doc-content ul, .doc-content ol { padding-left: 22px; margin-bottom: 12px; }
+.doc-content li { margin-bottom: 4px; font-size: 14px; }
+.doc-content li > ul, .doc-content li > ol { margin-top: 4px; margin-bottom: 0; }
+.doc-content strong { font-weight: 700; color: var(--cv-text-primary); }
+.doc-content em { color: var(--cv-text-muted); }
+.doc-content hr { border: none; border-top: 1px solid var(--cv-border); margin: 20px 0; }
+
+/* Blockquote */
+.doc-content blockquote {
+  border-left: 3px solid var(--cv-header-bg);
+  background: #FFF8F8;
+  padding: 12px 16px;
+  margin: 14px 0;
+  border-radius: 0 6px 6px 0;
+  font-size: 13px; color: #7F1D1D; font-style: italic;
+}
+.doc-content blockquote p { margin: 0; }
+
+/* Tabelas */
+.doc-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 14px 0;
+  font-size: 13px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+.doc-content thead tr { background: #F9FAFB; border-bottom: 2px solid var(--cv-border); }
+.doc-content thead th {
+  padding: 10px 14px; text-align: left;
+  font-weight: 600; font-size: 12px; letter-spacing: .3px;
+  color: var(--cv-text-primary);
+}
+.doc-content tbody tr:hover { background: #F3F4F6; }
+.doc-content td {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--cv-border);
+  vertical-align: top;
+}
+.doc-content tbody tr:last-child td { border-bottom: none; }
+
+/* Código inline */
+.doc-content code {
+  font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+  font-size: 12px;
+  background: #FEE2E2;
+  color: #991B1B;
+  padding: 2px 6px; border-radius: 4px;
+}
+
+/* Bloco de código */
+.doc-content pre {
+  background: #1A1A1A;
+  border-radius: 8px;
+  padding: 18px 20px;
+  overflow-x: auto;
+  margin: 14px 0;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.3);
+  border-left: 3px solid var(--cv-header-bg);
+}
+.doc-content pre code {
+  background: transparent; color: #E8EDF4;
+  font-size: 12px; line-height: 1.65;
+  padding: 0; border-radius: 0;
+}
+
+/* highlight.js tokens */
+.hljs-keyword  { color: #F87171; }
+.hljs-string   { color: #86EFAC; }
+.hljs-comment  { color: #6B7280; font-style: italic; }
+.hljs-number   { color: #FCD34D; }
+.hljs-built_in { color: #93C5FD; }
+.hljs-title    { color: #C4B5FD; }
+.hljs-operator { color: #F9A825; }
+.hljs-type     { color: #67E8F9; }
+
+/* ── Botões ─────────────────────────────────────────────────────────── */
+.btn-primary {
+  background: var(--cv-accent-red); color: #fff;
+  border: none; border-radius: 6px; padding: 7px 16px;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  font-family: inherit; letter-spacing: .3px;
+  text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  transition: background .15s;
+}
+.btn-primary:hover { background: #7F1D1D; text-decoration: none; color: #fff; }
+.btn-outline {
+  background: transparent; color: var(--cv-text-primary);
+  border: 1.5px solid var(--cv-border); border-radius: 6px; padding: 6px 14px;
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  font-family: inherit; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: border-color .15s;
+}
+.btn-outline:hover { border-color: #aaa; text-decoration: none; color: var(--cv-text-primary); }
+
+/* ── Index ──────────────────────────────────────────────────────────── */
+.index-hero {
+  background: linear-gradient(135deg, #7F1D1D 0%, #991B1B 100%);
+  color: #fff; padding: 36px 28px 28px; border-radius: 8px; margin-bottom: 24px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
+}
+.index-hero h1 { font-size: 22px; font-weight: 800; margin: 0 0 6px; }
+.index-hero p  { font-size: 13px; opacity: .8; margin: 0 0 20px; }
+.stats-bar { display: flex; gap: 12px; flex-wrap: wrap; }
+.stat {
+  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2);
+  border-radius: 8px; padding: 10px 18px; text-align: center; min-width: 100px;
+}
+.stat-n  { font-size: 22px; font-weight: 800; }
+.stat-lb { font-size: 11px; opacity: .75; text-transform: uppercase; letter-spacing: .5px; }
+
+.group { margin-bottom: 28px; }
+.group-header {
+  display: flex; align-items: center; gap: 10px;
+  border-left: 4px solid var(--cv-header-bg);
+  padding-left: 14px; margin-bottom: 12px;
+}
+.group-badge {
+  font-size: 10px; font-weight: 700; letter-spacing: .8px;
+  text-transform: uppercase; padding: 3px 9px; border-radius: 4px; color: #fff;
+}
+.group-count { color: var(--cv-text-muted); font-size: 12px; }
+
+.doc-list { display: grid; gap: 8px; }
+.doc-link {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--cv-card-bg); border: 1px solid var(--cv-border);
+  border-radius: 8px; padding: 12px 16px;
+  text-decoration: none; color: var(--cv-text-primary);
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+  transition: box-shadow .15s, transform .15s;
+}
+.doc-link:hover {
+  box-shadow: 0 4px 14px rgba(0,0,0,.1); transform: translateY(-1px);
+  text-decoration: none; color: var(--cv-text-primary);
+}
+.doc-link-icon {
+  flex-shrink: 0; width: 40px; height: 40px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+}
+.doc-link-text  { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.doc-link-title { font-weight: 600; font-size: 13px; }
+.doc-link-meta  { font-size: 11px; color: var(--cv-text-muted); }
+.doc-link-badge { flex-shrink: 0; }
+
+.doc-figure img {
+  width: 100%; display: block; border-radius: 8px;
+  border: 1px solid var(--cv-border);
+  box-shadow: 0 2px 12px rgba(0,0,0,.1);
+}
+.doc-figure figcaption {
+  font-size: 12px; color: var(--cv-text-muted);
+  margin-top: 10px; text-align: center; line-height: 1.5;
+}
+
+@media (max-width: 768px) {
+  .app-shell { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .main-content { padding: 16px; }
+}
+
+/* ── Relatório de Testes (estilo Dashboard) ─────────────────────────── */
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;
+  margin-bottom: 20px;
+}
+.kpi-card {
+  background: var(--cv-card-bg); border: 1px solid var(--cv-border);
+  border-radius: 12px; padding: 1.25rem; display: flex; gap: 14px;
+  align-items: flex-start; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.kpi-icon {
+  width: 44px; height: 44px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.kpi-valor { font-size: 1.6rem; font-weight: 800; line-height: 1; }
+.kpi-label {
+  font-size: 0.75rem; color: var(--cv-text-muted); margin-top: 4px;
+  text-transform: uppercase; letter-spacing: .5px;
+}
+.kpi-sub { font-size: 0.72rem; color: #9CA3AF; margin-top: 2px; }
+
+.actions-bar {
+  display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px;
+}
+.bug-alert {
+  background: #FFF8F8; border: 1px solid #FECACA; border-left: 4px solid var(--cv-accent-red);
+  border-radius: 8px; padding: 16px 20px; margin: 16px 0;
+}
+.bug-alert strong { color: #991B1B; }
+.screenshot-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px; margin-top: 12px;
+}
+.screenshot-item {
+  border: 1px solid var(--cv-border); border-radius: 8px; overflow: hidden;
+  background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.screenshot-item img { width: 100%; display: block; }
+.screenshot-caption {
+  padding: 10px 12px; font-size: 11px; color: var(--cv-text-muted);
+  border-top: 1px solid var(--cv-border);
+}
+.playwright-frame-wrap {
+  border: 1px solid var(--cv-border); border-radius: 8px; overflow: hidden;
+  background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.08);
+  margin-top: 12px;
+}
+.playwright-frame-wrap iframe {
+  width: 100%; height: calc(100vh - 180px); min-height: 600px; border: none; display: block;
+}
+.env-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+@media (max-width: 900px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- ── Sidebar ─────────────────────────────────────────────── -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-badge">CV</div>
+        <div class="brand-text">
+          <span class="brand-name">CreditVision</span>
+          <span class="brand-proto">PROTÓTIPO</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <p class="nav-group-label">NAVEGAÇÃO</p>
+        <a class="nav-item" href="index.html">
+          <span class="nav-icon">📋</span>
+          <span>Índice Geral</span>
+        </a>
+        <div class="nav-subitems"><p class="nav-subgroup-label">ÉPICO / FEATURES</p><a class="nav-subitem" href="EPIC_01_CreditVision_Consulta_Score_v1.0.html" title="Épico 01 — Consulta Score">
+        <span class="nav-icon">🗺️</span><span>Épico 01 — Consulta Score</span></a><a class="nav-subitem" href="FEATURE_CV-F01_Consulta_Score_API.html" title="F01 · Consulta Score API">
+        <span class="nav-icon">⚡</span><span>F01 · Consulta Score API</span></a><a class="nav-subitem" href="FEATURE_CV-F02_Painel_Analitico.html" title="F02 · Painel Analítico">
+        <span class="nav-icon">⚡</span><span>F02 · Painel Analítico</span></a><a class="nav-subitem" href="FEATURE_CV-F03_Alertas_Monitoramento.html" title="F03 · Alertas">
+        <span class="nav-icon">⚡</span><span>F03 · Alertas</span></a><p class="nav-subgroup-label">USER STORY BACKEND</p><a class="nav-subitem" href="US_Backend_CV-F01-US-BE-01_Consulta_Score.html" title="BE01 · Consulta Score">
+        <span class="nav-icon">⚙️</span><span>BE01 · Consulta Score</span></a><a class="nav-subitem" href="US_Backend_CV-F01-US-BE-02_Autenticacao.html" title="BE02 · Autenticação">
+        <span class="nav-icon">⚙️</span><span>BE02 · Autenticação</span></a><a class="nav-subitem" href="US_Backend_CV-F02-US-BE-01_Historico_Consultas.html" title="BE03 · Histórico">
+        <span class="nav-icon">⚙️</span><span>BE03 · Histórico</span></a><a class="nav-subitem" href="US_Backend_CV-F02-US-BE-02_Gestao_Perfis.html" title="BE04 · Gestão Perfis">
+        <span class="nav-icon">⚙️</span><span>BE04 · Gestão Perfis</span></a><a class="nav-subitem" href="US_Backend_CV-F03-US-BE-01_Monitoramentos_Job.html" title="BE05 · Monitoramento">
+        <span class="nav-icon">⚙️</span><span>BE05 · Monitoramento</span></a><p class="nav-subgroup-label">USER STORY FRONTEND</p><a class="nav-subitem" href="US_Frontend_CV-F01-US-FE-01_Formulario_Consulta.html" title="FE01 · Formulário">
+        <span class="nav-icon">🖥️</span><span>FE01 · Formulário</span></a><a class="nav-subitem" href="US_Frontend_CV-F01-US-FE-02_Exibicao_Resultado.html" title="FE02 · Resultado">
+        <span class="nav-icon">🖥️</span><span>FE02 · Resultado</span></a><a class="nav-subitem" href="US_Frontend_CV-F02-US-FE-01_Login_Autenticacao.html" title="FE03 · Login">
+        <span class="nav-icon">🖥️</span><span>FE03 · Login</span></a><a class="nav-subitem" href="US_Frontend_CV-F02-US-FE-02_Painel_Score.html" title="FE04 · Painel Score">
+        <span class="nav-icon">🖥️</span><span>FE04 · Painel Score</span></a><a class="nav-subitem" href="US_Frontend_CV-F02-US-FE-03_Historico_Filtros.html" title="FE05 · Histórico">
+        <span class="nav-icon">🖥️</span><span>FE05 · Histórico</span></a><a class="nav-subitem" href="US_Frontend_CV-F03-US-FE-01_Gestao_Monitoramentos.html" title="FE06 · Monitoramentos">
+        <span class="nav-icon">🖥️</span><span>FE06 · Monitoramentos</span></a><p class="nav-subgroup-label">QUALIDADE & DADOS</p><a class="nav-subitem" href="DATAFORGE_CreditVision_Massa_SQL.html" title="DataForge · SQL">
+        <span class="nav-icon">🗄️</span><span>DataForge · SQL</span></a><a class="nav-subitem active" href="GHERKIN_CreditVision_Cenarios_BDD.html" title="Gherkin · BDD">
+        <span class="nav-icon">🧪</span><span>Gherkin · BDD</span></a><a class="nav-subitem" href="EVIDENCIAS_TESTES_CreditVision.html" title="Evidências de Testes">
+        <span class="nav-icon">📸</span><span>Evidências de Testes</span></a><p class="nav-subgroup-label">REFERÊNCIA VISUAL</p><a class="nav-subitem" href="index.html#visualizador-dependencias" title="Visualizador de Dependências">
+        <span class="nav-icon">🔗</span><span>Visualizador de Dependências</span></a></div>
+        <p class="nav-group-label">ENGENHARIA REVERSA</p><a class="nav-item" href="../Engenharia Reversa/architecture/Home.html" title="Ponto de entrada da engenharia reversa">
+      <span class="nav-icon">🏠</span>
+      <span>Hub As-Is</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/Tech_Stack_Decisions.html" title="Stack, decisões e débitos técnicos">
+      <span class="nav-icon">⚙️</span>
+      <span>Tech Stack & ADRs</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/Architecture_CreditVision_As_Is.html" title="Documento completo com sidebar">
+      <span class="nav-icon">📋</span>
+      <span>Architecture As-Is</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/diagrams/C4-L1_Contexto.html" title="Personas e sistemas externos">
+      <span class="nav-icon">🌐</span>
+      <span>C4 L1 — Contexto</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/diagrams/C4-L2_Containers.html" title="Angular, Spring Boot, PostgreSQL">
+      <span class="nav-icon">📦</span>
+      <span>C4 L2 — Containers</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/diagrams/C4-L3_Componentes.html" title="Hexagonal backend + features Angular">
+      <span class="nav-icon">🧩</span>
+      <span>C4 L3 — Componentes</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/diagrams/ER_Entidades.html" title="4 tabelas Flyway + relacionamentos">
+      <span class="nav-icon">🗄</span>
+      <span>Diagrama ER</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/diagrams/DataFlow_ConsultaScore.html" title="Cache → Bureau → Persistência">
+      <span class="nav-icon">🔄</span>
+      <span>Fluxo Consulta Score</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/diagrams/Leadtime_Fluxo.html" title="Pipeline · bugs funcionais que passam liso">
+      <span class="nav-icon">⏱</span>
+      <span>Leadtime Fluxo</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/diagrams/Infraestrutura.html" title="Local, Docker, segurança, testes">
+      <span class="nav-icon">🏗</span>
+      <span>Infraestrutura</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/diagrams/Rede.html" title="Portas e protocolos">
+      <span class="nav-icon">🔗</span>
+      <span>Diagrama de Rede</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/c4l4/CreditVision_C4L4_All_Modules.html" title="Contratos e classes navegáveis">
+      <span class="nav-icon">🔬</span>
+      <span>C4 L4 — All Modules</span>
+    </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-footer-text">
+          Solution Center Un2 · 2026<br>
+          Bureau de Crédito — Demo
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── Main ─────────────────────────────────────────────────── -->
+    <div class="main-area">
+
+      <!-- Header -->
+      <header class="top-header">
+        <div class="page-title">Gherkin · BDD</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="badge badge-gherkin">GHERKIN / BDD</span>
+          <span class="header-tag">Bureau de Crédito — Demo</span>
+        </div>
+      </header>
+
+      <!-- Conteúdo -->
+      <main class="main-content">
+        
+    <div class="doc-title-card">
+      <h1>Cenários BDD — CreditVision — Plataforma de Análise de Crédito</h1>
+      <div class="doc-meta">
+        <span>📅 16 de junho de 2026</span>
+        <span>📄 GHERKIN_CreditVision_Cenarios_BDD.md</span>
+        <span>🏷️ GHERKIN / BDD</span>
+      </div>
+    </div>
+    <div class="cv-card">
+      <div class="doc-content"><h1>Cenários BDD — CreditVision — Plataforma de Análise de Crédito</h1>
+<blockquote>
+<p>Documento elaborado com agente <strong>GherkinFlow</strong> — Solution Center QA
+Data: 08/06/2026 | Versão: 1.0 | Analista: GherkinFlow Agent
+Cobertura: Modo CURADO — Features CV-F01, CV-F02, CV-F03</p>
+</blockquote>
+<hr>
+<h2>SUMÁRIO</h2>
+<table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Quantidade</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Positivo</td>
+<td>8</td>
+</tr>
+<tr>
+<td>Negativo</td>
+<td>9</td>
+</tr>
+<tr>
+<td>Regressivo</td>
+<td>5</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>22</strong></td>
+</tr>
+</tbody></table>
+<hr>
+<h2>FEATURE CV-F01 — Consulta de Score via API</h2>
+<hr>
+<h3>Cenário 01 — [Positivo] Consulta de score para CPF válido com resultado completo</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Dado</strong></td>
+<td>Um analista autenticado com perfil ANALISTA</td>
+</tr>
+<tr>
+<td><strong>Quando</strong></td>
+<td>Solicito consulta completa de score para um CPF válido com finalidade CONCESSAO_CREDITO</td>
+</tr>
+<tr>
+<td><strong>Então</strong></td>
+<td>O sistema retorna score numérico, faixa semafórica, fatores positivos e negativos e protocolo de rastreabilidade</td>
+</tr>
+<tr>
+<td><strong>E</strong></td>
+<td>A consulta é registrada no histórico de auditoria</td>
+</tr>
+<tr>
+<td><strong>Referência</strong></td>
+<td><code>POST /api/v1/credito/score</code> → <code>ConsultarScoreService.execute()</code> → <code>BureauMockAdapter</code></td>
+</tr>
+</tbody></table>
+<hr>
+<h3>Cenário 02 — [Positivo] Consulta reutiliza cache quando mesmo documento é consultado dentro de 6 horas</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Dado</strong></td>
+<td>Um CPF já consultado há menos de 6 horas</td>
+</tr>
+<tr>
+<td><strong>Quando</strong></td>
+<td>Solicito nova consulta para o mesmo CPF</td>
+</tr>
+<tr>
+<td><strong>Então</strong></td>
+<td>O sistema retorna o resultado com <code>fromCache: true</code> e mesmos dados da consulta anterior</td>
+</tr>
+<tr>
+<td><strong>E</strong></td>
+<td>O tempo de resposta é inferior ao de uma consulta nova ao bureau</td>
+</tr>
+<tr>
+<td><strong>Referência</strong></td>
+<td><code>RedisCacheAdapter.find()</code> → TTL 6h → <code>ScoreResponse.fromCache</code></td>
+</tr>
+</tbody></table>
+<hr>
+<h3>Cenário 03 — [Positivo] Consulta para CNPJ retorna score empresarial</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Dado</strong></td>
+<td>Um analista autenticado</td>
+</tr>
+<tr>
+<td><strong>Quando</strong></td>
+<td>Solicito consulta de score para um CNPJ válido com finalidade MONITORAMENTO</td>
+</tr>
+<tr>
+<td><strong>Então</strong></td>
+<td>O sistema retorna score para pessoa jurídica com fatores específicos para empresas</td>
+</tr>
+<tr>
+<td><strong>Referência</strong></td>
+<td><code>POST /api/v1/credito/score</code> com <code>tipoDocumento: CNPJ</code></td>
+</tr>
+</tbody></table>
+<hr>
+<h3>Cenário 04 — [Negativo] CPF com dígitos verificadores inválidos é rejeitado</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Dado</strong></td>
+<td>Um analista autenticado</td>
+</tr>
+<tr>
+<td><strong>Quando</strong></td>
+<td>Solicito consulta informando um CPF que não passa na validação de dígitos verificadores</td>
+</tr>
+<tr>
+<td><strong>Então</strong></td>
+<td>O sistema recusa a solicitação com erro de validação</td>
+</tr>
+<tr>
+<td><strong>E</strong></td>
+<td>A mensagem indica especificamente o campo &quot;documento&quot; como inválido</td>
+</tr>
+<tr>
+<td><strong>Referência</strong></td>
+<td><code>Documento.validarCpf()</code> → HTTP 400 → <code>details[].field = &quot;documento&quot;</code></td>
+</tr>
+</tbody></table>
+<hr>
+<h3>Cenário 05 — [Negativo] Solicitação sem autenticação é bloqueada</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Dado</strong></td>
+<td>Uma requisição sem token de autenticação</td>
+</tr>
+<tr>
+<td><strong>Quando</strong></td>
+<td>Solicito consulta de score</td>
+</tr>
+<tr>
+<td><strong>Então</strong></td>
+<td>O sistema bloqueia o acesso com erro de autenticação</td>
+</tr>
+<tr>
+<td><strong>Referência</strong></td>
+<td><code>JwtAuthFilter</code> → HTTP 401</td>
+</tr>
+</tbody></table>
+<hr>
+<h3>Cenário 06 — [Negativo] Perfil CONSULTA não pode realizar consultas de score</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Dado</strong></td>
+<td>Um usuário autenticado com perfil CONSULTA (somente leitura)</td>
+</tr>
+<tr>
+<td><strong>Quando</strong></td>
+<td>Solicito consulta de score para qualquer documento</td>
+</tr>
+<tr>
+<td><strong>Então</strong></td>
+<td>O sistema bloqueia a operação por falta de permissão</td>
+</tr>
+<tr>
+<td><strong>Referência</strong></td>
+<td><code>@PreAuthorize(&quot;hasRole(&#39;ANALISTA&#39;) or hasRole(&#39;ADMIN&#39;)&quot;)</code> → HTTP 403</td>
+</tr>
+</tbody></table>
+<hr>
+<h3>Cenário 07 — [Negativo] Rate limit bloqueia excesso de requisições por API key</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Dado</strong></td>
+<td>Uma API key que já atingiu 100 requisições no último minuto</td>
+</tr>
+<tr>
+<td><strong>Quando</strong></td>
+<td>Solicito mais uma consulta com a mesma API key</td>
+</tr>
+<tr>
+<td><strong>Então</strong></td>
+<td>O sistema bloqueia a requisição com erro de limite excedido</td>
+</tr>
+<tr>
+<td><strong>E</strong></td>
+<td>A resposta informa o tempo em segundos até liberar novas requisições</td>
+</tr>
+<tr>
+<td><strong>Referência</strong></td>
+<td><code>RateLimitFilter</code> → <code>X-API-Key</code> → HTTP 429 → <code>retryAfterSeconds</code></td>
+</tr>
+</tbody></table>
+<hr>
+<h3>Cenário 08 — [Regressivo] ⚠️ Bureau indisponível retorna erro amigável sem expor detalhes técnicos</h3>
+<blockquote>
+<p><strong>reg-note:</strong> Cicatriz arquitetural — implementação de circuit breaker no <code>BureauMockAdapter</code>
+indica ocorrência passada de stack trace expostos ao cliente em falhas do bureau externo.
+Risco alto de regressão em refatorações do adapter ou troca de provedor de bureau.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Dado</strong></td>
+<td>O serviço de bureau externo está simulado como indisponível</td>
+</tr>
+<tr>
+<td><strong>Quando</strong></td>
+<td>Solicito qualquer consulta de score</td>
+</tr>
+<tr>
+<td><strong>Então</strong></td>
+<td>O sistema retorna erro de serviço temporariamente indisponível com mensagem genérica ao cliente</td>
+</tr>
+<tr>
+<td><strong>E</strong></td>
+<td>Nenhum detalhe técnico interno é exposto na resposta</td>
+</tr>
+<tr>
+<td><strong>Referência</strong></td>
+<td><code>BureauPort.consultar()</code> → <code>BureauUnavailableException</code> → <code>GlobalExceptionHandler</code> → HTTP 503</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>FEATURE CV-F02 — Painel Analítico Web</h2>
+<hr>
+<h3>Cenário 09 — [Positivo] Score exibido com gauge verde para faixa BOA</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Dado</strong></td>
+<td>Um analista autenticado no painel</td>
+</tr>
+<tr>
+<td><strong>Quando</strong></td>
+<td>Consulto um CPF cujo score retornado está na faixa BOM (600–749)</td>
+</tr>
+<tr>
+<td><strong>Então</strong></td>
+<td>O gauge exibe o marcador na zona verde com o valor numérico do score</td>
+</tr>
+<tr>
+<td><strong>E</strong></td>
+<td>Os fatores positivos são exibidos em destaque e os negativos em alerta</td>
+</tr>
+<tr>
+<td><strong>Referência</strong></td>
+<td><code>ScoreGaugeComponent.getCorGauge(&#39;VERDE&#39;)</code> → <code>#2E7D32</code></td>
+</tr>
+</tbody></table>
+<hr>
+<h3>Cenário 10 — [Positivo] Histórico de consultas exibe resultados paginados</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Dado</strong></td>
+<td>Um analista com mais de 20 consultas realizadas</td>
+</tr>
+<tr>
+<td><strong>Quando</strong></td>
+<td>Acesso a tela de histórico sem filtros ativos</td>
+</tr>
+<tr>
+<td><strong>Então</strong></td>
+<td>O sistema exibe os 20 registros mais recentes com controles de paginação</td>
+</tr>
+<tr>
+<td><strong>E</strong></td>
+<td>Cada registro mostra documento mascarado, score, data e protocolo</td>
+</tr>
+<tr>
+<td><strong>Referência</strong></td>
+<td><code>GET /api/v1/credito/historico?page=0&amp;size=20</code> → <code>HistoricoComponent</code></td>
+</tr>
+</tbody></table>
+<hr>
+<h3>Cenário 11 — [Positivo] Exportação de PDF gerada com dados do score consultado</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Dado</strong></td>
+<td>Um resultado de consulta visível no painel</td>
+</tr>
+<tr>
+<td><strong>Quando</strong></td>
+<td>Solicito exportação do resultado em PDF</td>
+</tr>
+<tr>
+<td><strong>Então</strong></td>
+<td>O sistema gera e baixa um arquivo PDF com score, faixa, fatores e protocolo da consulta</td>
+</tr>
+<tr>
+<td><strong>Referência</strong></td>
+<td><code>ScoreConsultaComponent.onExportarPdf()</code> → <code>jsPDF</code> client-side</td>
+</tr>
+</tbody></table>
+<hr>
+<h3>Cenário 12 — [Negativo] Formulário bloqueia consulta com CPF em formato inválido</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Dado</strong></td>
+<td>Um analista no formulário de consulta</td>
+</tr>
+<tr>
+<td><strong>Quando</strong></td>
+<td>Informo um CPF com menos de 11 dígitos e tento submeter</td>
+</tr>
+<tr>
+<td><strong>Então</strong></td>
+<td>O sistema bloqueia a submissão e sinaliza o campo documento como inválido</td>
+</tr>
+<tr>
+<td><strong>E</strong></td>
+<td>O botão de consulta permanece desabilitado enquanto o erro persiste</td>
+</tr>
+<tr>
+<td><strong>Referência</strong></td>
+<td><code>ScoreFormComponent.cpfCnpjValidator()</code> → <code>form.invalid</code> → submit bloqueado</td>
+</tr>
+</tbody></table>
+<hr>
+<h3>Cenário 13 — [Negativo] Erro de API exibido ao usuário sem expor detalhes técnicos</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Dado</strong></td>
+<td>Um analista realizando uma consulta no painel</td>
+</tr>
+<tr>
+<td><strong>Quando</strong></td>
+<td>A API retorna um erro (bureau indisponível ou timeout)</td>
+</tr>
+<tr>
+<td><strong>Então</strong></td>
+<td>O sistema exibe uma mensagem amigável via snackbar</td>
+</tr>
+<tr>
+<td><strong>E</strong></td>
+<td>Nenhum stack trace ou mensagem técnica é exibida ao usuário</td>
+</tr>
+<tr>
+<td><strong>Referência</strong></td>
+<td><code>ScoreConsultaComponent</code> → <code>error$</code> → <code>MatSnackBar.open()</code></td>
+</tr>
+</tbody></table>
+<hr>
+<h3>Cenário 14 — [Negativo] Usuário sem perfil ANALISTA não consegue submeter consulta</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Dado</strong></td>
+<td>Um usuário autenticado com perfil CONSULTA</td>
+</tr>
+<tr>
+<td><strong>Quando</strong></td>
+<td>Acesso a tela de consulta de score</td>
+</tr>
+<tr>
+<td><strong>Então</strong></td>
+<td>O sistema não exibe o formulário de consulta ou desabilita o botão de submit</td>
+</tr>
+<tr>
+<td><strong>Referência</strong></td>
+<td><code>AuthGuard</code> → <code>ROLE_ANALISTA</code> → formulário oculto/desabilitado</td>
+</tr>
+</tbody></table>
+<hr>
+<h3>Cenário 15 — [Regressivo] Gauge exibe cor correta para todos os valores extremos de faixa</h3>
+<blockquote>
+<p><strong>reg-note:</strong> Lógica de mapeamento de cor implementada como <code>Record&lt;CorFaixa, string&gt;</code> no
+<code>ScoreGaugeComponent</code>. Alterações no enum <code>CorFaixa</code> no backend (ex: nova faixa) sem
+atualização do frontend geram exibição incorreta sem erro de compilação.
+Risco de regressão em atualizações de contrato de API.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Dado</strong></td>
+<td>Um resultado de consulta com score em cada faixa (EXCELENTE, BOM, REGULAR, RUIM, MUITO_RUIM)</td>
+</tr>
+<tr>
+<td><strong>Quando</strong></td>
+<td>O painel exibe os resultados de cada faixa</td>
+</tr>
+<tr>
+<td><strong>Então</strong></td>
+<td>O gauge exibe cor verde para EXCELENTE e BOM, amarelo para REGULAR, vermelho para RUIM e MUITO_RUIM</td>
+</tr>
+<tr>
+<td><strong>Referência</strong></td>
+<td><code>ScoreGaugeComponent.getCorGauge()</code> → mapeamento de cores por faixa</td>
+</tr>
+</tbody></table>
+<hr>
+<h3>Cenário 16 — [Regressivo] Loading state desabilita formulário durante chamada à API</h3>
+<blockquote>
+<p><strong>reg-note:</strong> Comportamento crítico de UX. Ausência de desabilitamento durante loading
+permite dupla submissão, gerando consultas duplicadas e custos extras no bureau.
+Risco de regressão em refatorações do NgRx effect.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Dado</strong></td>
+<td>Um analista submetendo uma consulta</td>
+</tr>
+<tr>
+<td><strong>Quando</strong></td>
+<td>A chamada à API está em andamento (estado loading)</td>
+</tr>
+<tr>
+<td><strong>Então</strong></td>
+<td>O formulário fica desabilitado e o spinner é exibido</td>
+</tr>
+<tr>
+<td><strong>E</strong></td>
+<td>Nenhuma segunda submissão é possível enquanto a primeira não finaliza</td>
+</tr>
+<tr>
+<td><strong>Referência</strong></td>
+<td><code>selectScoreLoading</code> → <code>[disabled]=&quot;loading | async&quot;</code> no formulário</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>FEATURE CV-F03 — Alertas de Monitoramento</h2>
+<hr>
+<h3>Cenário 17 — [Positivo] Usuário cadastra CPF para monitoramento com threshold personalizado</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Dado</strong></td>
+<td>Um analista na tela de monitoramentos</td>
+</tr>
+<tr>
+<td><strong>Quando</strong></td>
+<td>Cadastro um CPF válido com threshold de 600 e e-mail de notificação</td>
+</tr>
+<tr>
+<td><strong>Então</strong></td>
+<td>O sistema confirma o cadastro e o documento aparece na lista com status &quot;Monitorando&quot;</td>
+</tr>
+<tr>
+<td><strong>Referência</strong></td>
+<td><code>POST /api/v1/monitoramento</code> → <code>MonitoramentoService.cadastrar()</code></td>
+</tr>
+</tbody></table>
+<hr>
+<h3>Cenário 18 — [Positivo] Alerta é disparado quando score cai abaixo do threshold</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Dado</strong></td>
+<td>Um CPF monitorado com threshold de 600 cujo score atual é 580</td>
+</tr>
+<tr>
+<td><strong>Quando</strong></td>
+<td>O job de verificação executa a verificação periódica</td>
+</tr>
+<tr>
+<td><strong>Então</strong></td>
+<td>O sistema envia e-mail de alerta para o endereço cadastrado</td>
+</tr>
+<tr>
+<td><strong>E</strong></td>
+<td>O documento é marcado com status &quot;Em Alerta&quot; na lista de monitoramentos</td>
+</tr>
+<tr>
+<td><strong>Referência</strong></td>
+<td><code>MonitoramentoScheduler</code> → <code>AlertaService.dispararAlerta()</code> → <code>JavaMailSender</code></td>
+</tr>
+</tbody></table>
+<hr>
+<h3>Cenário 19 — [Negativo] Threshold fora do intervalo válido (300–900) é rejeitado</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Dado</strong></td>
+<td>Um analista tentando cadastrar monitoramento</td>
+</tr>
+<tr>
+<td><strong>Quando</strong></td>
+<td>Informo threshold igual a 50 (abaixo do mínimo de 300)</td>
+</tr>
+<tr>
+<td><strong>Então</strong></td>
+<td>O sistema rejeita o cadastro com erro de validação no campo threshold</td>
+</tr>
+<tr>
+<td><strong>Referência</strong></td>
+<td><code>@Min(300) @Max(900)</code> em <code>MonitoramentoRequest.threshold</code> → HTTP 400</td>
+</tr>
+</tbody></table>
+<hr>
+<h3>Cenário 20 — [Negativo] Mesmo documento não pode ter dois monitoramentos ativos simultaneamente</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Dado</strong></td>
+<td>Um CPF já cadastrado para monitoramento ativo</td>
+</tr>
+<tr>
+<td><strong>Quando</strong></td>
+<td>Solicito novo monitoramento para o mesmo CPF</td>
+</tr>
+<tr>
+<td><strong>Então</strong></td>
+<td>O sistema rejeita com erro de conflito informando que já existe monitoramento ativo</td>
+</tr>
+<tr>
+<td><strong>Referência</strong></td>
+<td><code>MonitoramentoService.cadastrar()</code> → <code>RN-MON-001</code> → HTTP 409</td>
+</tr>
+</tbody></table>
+<hr>
+<h3>Cenário 21 — [Regressivo] ⚠️ E-mail de alerta contém documento mascarado (LGPD)</h3>
+<blockquote>
+<p><strong>reg-note:</strong> Requisito LGPD crítico. O template de e-mail usa <code>documento_mask</code>
+(ex: &quot;529.<em><strong>.</strong></em>-25&quot;) e não o documento em claro. Qualquer refatoração no
+<code>AlertaEmailTemplate</code> que substitua <code>documento_mask</code> por <code>documento_hash</code> ou
+documento original viola a LGPD e gera risco regulatório severo.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Dado</strong></td>
+<td>Um CPF monitorado com alerta disparado</td>
+</tr>
+<tr>
+<td><strong>Quando</strong></td>
+<td>O e-mail de alerta é enviado ao usuário</td>
+</tr>
+<tr>
+<td><strong>Então</strong></td>
+<td>O corpo do e-mail exibe o CPF mascarado (ex: 529.<em><strong>.</strong></em>-25) e não o número completo</td>
+</tr>
+<tr>
+<td><strong>Referência</strong></td>
+<td><code>AlertaEmailTemplate</code> → <code>documento_mask</code> field → LGPD compliance</td>
+</tr>
+</tbody></table>
+<hr>
+<h3>Cenário 22 — [Regressivo] Job de monitoramento não dispara alerta duplicado para mesma queda de score</h3>
+<blockquote>
+<p><strong>reg-note:</strong> Guard <code>ultimoAlertaEm</code> na entidade <code>Monitoramento</code> previne spam de alertas.
+Lógica implementada como proteção após incidente de loop de alertas em ambiente de testes.
+Risco de regressão se a condição de deduplicação for removida durante otimizações de performance.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Dado</strong></td>
+<td>Um documento com alerta já disparado na última hora</td>
+</tr>
+<tr>
+<td><strong>Quando</strong></td>
+<td>O job executa nova verificação e o score ainda está abaixo do threshold</td>
+</tr>
+<tr>
+<td><strong>Então</strong></td>
+<td>O sistema não envia novo e-mail de alerta (deduplicação por janela de 1h)</td>
+</tr>
+<tr>
+<td><strong>Referência</strong></td>
+<td><code>MonitoramentoScheduler</code> → <code>ultimoAlertaEm</code> check → sem envio duplicado</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>NOTAS DE EXECUÇÃO</h2>
+<h3>Ambiente Recomendado para Testes</h3>
+<ul>
+<li>Backend: Spring Boot rodando via <code>docker-compose up</code></li>
+<li>Frontend: Angular em <code>http://localhost:4200</code></li>
+<li>Banco: PostgreSQL com massa do DataForge aplicada</li>
+<li>SMTP: Mailhog (captura e-mails localmente sem envio real)</li>
+</ul>
+<h3>Dados de Teste Sugeridos</h3>
+<table>
+<thead>
+<tr>
+<th>CPF</th>
+<th>Score Mockado</th>
+<th>Faixa</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>52998224725</td>
+<td>742</td>
+<td>BOM (VERDE)</td>
+</tr>
+<tr>
+<td>34879381543</td>
+<td>312</td>
+<td>RUIM (VERMELHO)</td>
+</tr>
+<tr>
+<td>61984725319</td>
+<td>891</td>
+<td>EXCELENTE (VERDE)</td>
+</tr>
+<tr>
+<td>48125763937</td>
+<td>541</td>
+<td>REGULAR (AMARELO)</td>
+</tr>
+<tr>
+<td>75361928437</td>
+<td>189</td>
+<td>MUITO_RUIM (VERMELHO)</td>
+</tr>
+</tbody></table>
+<hr>
+<p><em>GherkinFlow — Solution Center QA | CreditVision MVP</em>
+<em>Cenários gerados por análise de especificações upstream (Épico + Features + US)</em></p>
+</div>
+    </div>
+      </main>
+
+    </div>
+  </div></body>
+</html>

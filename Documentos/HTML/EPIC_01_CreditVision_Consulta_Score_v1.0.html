@@ -1,0 +1,1147 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="cv-spa-nav.js"></script>
+  <title>Épico 01 — Consulta Score — CreditVision</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --cv-header-bg:    #7B1F1F;
+  --cv-sidebar-bg:   #1A1A1A;
+  --cv-sidebar-hover:#2A2A2A;
+  --cv-accent-red:   #B71C1C;
+  --cv-accent-green: #27AE60;
+  --cv-accent-orange:#E67E22;
+  --cv-content-bg:   #F4F5F7;
+  --cv-card-bg:      #FFFFFF;
+  --cv-text-primary: #1A1A1A;
+  --cv-text-muted:   #6B7280;
+  --cv-border:       #E5E7EB;
+  --cv-sidebar-w:    220px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--cv-text-primary);
+  background: var(--cv-content-bg);
+}
+
+a { color: var(--cv-accent-red); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ── App Shell ──────────────────────────────────────────────────────── */
+.app-shell {
+  display: grid;
+  grid-template-columns: var(--cv-sidebar-w) 1fr;
+  min-height: 100vh;
+}
+
+/* ── Sidebar ────────────────────────────────────────────────────────── */
+.sidebar {
+  background: var(--cv-sidebar-bg);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #333 transparent;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 16px 14px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.brand-badge {
+  width: 36px; height: 36px;
+  background: var(--cv-header-bg);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 13px; color: #fff;
+  flex-shrink: 0; letter-spacing: .5px;
+}
+.brand-text  { display: flex; flex-direction: column; gap: 3px; }
+.brand-name  { font-weight: 700; font-size: 15px; letter-spacing: .3px; }
+.brand-proto {
+  display: inline-flex; align-items: center;
+  padding: 2px 7px; border-radius: 12px;
+  font-size: 10px; font-weight: 600; letter-spacing: .3px;
+  background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A;
+  width: fit-content;
+}
+
+/* Nav */
+.sidebar-nav { flex: 1; padding: 12px 0; }
+
+.nav-group-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 1px;
+  color: rgba(255,255,255,.35); text-transform: uppercase;
+  margin: 14px 16px 4px;
+}
+
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 16px; border-radius: 6px;
+  margin: 1px 8px; cursor: pointer;
+  font-size: 13px; color: rgba(255,255,255,.65);
+  text-decoration: none; transition: all .15s;
+}
+.nav-item:hover { background: var(--cv-sidebar-hover); color: #fff; text-decoration: none; }
+.nav-item.active { background: var(--cv-header-bg); color: #fff; font-weight: 600; }
+.nav-icon { font-size: 16px; width: 18px; text-align: center; flex-shrink: 0; }
+
+/* Subitens do Índice Geral */
+.nav-subitems {
+  margin: 2px 8px 12px 8px;
+  padding-left: 10px;
+  border-left: 2px solid rgba(255,255,255,.1);
+}
+.nav-subgroup-label {
+  font-size: 9px; font-weight: 700; letter-spacing: .8px;
+  color: rgba(255,255,255,.28); text-transform: uppercase;
+  margin: 10px 8px 4px 14px;
+}
+.nav-subitem {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 10px 6px 18px; border-radius: 6px;
+  margin: 1px 4px; font-size: 12px;
+  color: rgba(255,255,255,.55); text-decoration: none;
+  transition: all .15s;
+}
+.nav-subitem:hover { background: var(--cv-sidebar-hover); color: #fff; text-decoration: none; }
+.nav-subitem.active { background: rgba(123,31,31,.55); color: #fff; font-weight: 600; }
+.nav-subitem .nav-icon { font-size: 13px; width: 16px; }
+
+/* Footer da sidebar */
+.sidebar-footer {
+  border-top: 1px solid rgba(255,255,255,.08);
+  padding: 12px 16px;
+}
+.sidebar-footer-text {
+  font-size: 11px; color: rgba(255,255,255,.35);
+  line-height: 1.5;
+}
+
+/* ── Área principal ─────────────────────────────────────────────────── */
+.main-area { display: flex; flex-direction: column; min-height: 100vh; }
+
+/* Header superior */
+.top-header {
+  background: var(--cv-header-bg);
+  color: #fff;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24px; height: 52px;
+  position: sticky; top: 0; z-index: 50;
+  box-shadow: 0 1px 4px rgba(0,0,0,.2);
+}
+.page-title { font-weight: 600; font-size: 14px; letter-spacing: .3px; }
+.header-tag {
+  background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.25);
+  color: #fff; padding: 3px 10px; border-radius: 12px;
+  font-size: 11px; font-weight: 600; letter-spacing: .3px;
+}
+
+/* Conteúdo */
+.main-content { flex: 1; padding: 24px; background: var(--cv-content-bg); }
+
+/* ── Cards (cv-card) ────────────────────────────────────────────────── */
+.cv-card {
+  background: var(--cv-card-bg);
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.08);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.doc-title-card {
+  background: linear-gradient(135deg, #7F1D1D 0%, #991B1B 100%);
+  color: #fff; border-radius: 8px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
+}
+.doc-title-card h1 {
+  font-size: 20px; font-weight: 700; margin: 0 0 8px;
+  color: #fff; border: none; padding: 0;
+}
+.doc-meta {
+  display: flex; gap: 16px; flex-wrap: wrap;
+  font-size: 12px; color: rgba(255,255,255,.75);
+}
+.doc-meta span { display: flex; align-items: center; gap: 5px; }
+
+/* ── Section title (igual ao app) ───────────────────────────────────── */
+.section-title {
+  font-size: 14px; font-weight: 700; color: var(--cv-text-primary);
+  margin: 0 0 16px; display: flex; align-items: center; gap: 6px;
+  padding-bottom: 10px; border-bottom: 1px solid var(--cv-border);
+}
+
+/* ── Badges ─────────────────────────────────────────────────────────── */
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 3px 10px; border-radius: 12px;
+  font-size: 11px; font-weight: 600; letter-spacing: .3px;
+}
+.badge-prototipo { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
+.badge-aprovado  { background: #D1FAE5; color: #065F46; }
+.badge-alerta    { background: #FEE2E2; color: #991B1B; }
+.badge-moderado  { background: #FEF3C7; color: #92400E; }
+.badge-info      { background: #DBEAFE; color: #1E40AF; }
+.badge-epic      { background: #EDE9FE; color: #5B21B6; border: 1px solid #C4B5FD; }
+.badge-feature   { background: #DBEAFE; color: #1E40AF; }
+.badge-story-be  { background: #D1FAE5; color: #065F46; }
+.badge-story-fe  { background: #FEF3C7; color: #92400E; }
+.badge-gherkin   { background: #F0FDF4; color: #166534; border: 1px solid #BBF7D0; }
+.badge-sql       { background: #FFF7ED; color: #9A3412; border: 1px solid #FED7AA; }
+.badge-evidencia { background: #F3F4F6; color: #374151; border: 1px solid #D1D5DB; }
+.badge-arch      { background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; }
+
+/* ── Tipografia do documento ────────────────────────────────────────── */
+.doc-content h1 { font-size: 22px; font-weight: 700; color: var(--cv-header-bg); border-bottom: 2px solid var(--cv-border); padding-bottom: 10px; margin: 28px 0 14px; }
+.doc-content h2 { font-size: 17px; font-weight: 700; color: var(--cv-header-bg); border-bottom: 1px solid var(--cv-border); padding-bottom: 6px; margin: 24px 0 12px; }
+.doc-content h3 { font-size: 14px; font-weight: 700; color: var(--cv-text-primary); margin: 20px 0 10px; }
+.doc-content h4 { font-size: 13px; font-weight: 600; color: var(--cv-text-muted); margin: 16px 0 8px; text-transform: uppercase; letter-spacing: .5px; }
+.doc-content h5, .doc-content h6 { font-size: 13px; font-weight: 600; color: var(--cv-text-muted); margin: 12px 0 6px; }
+.doc-content > h1:first-child { display: none; }
+.doc-content p  { margin-bottom: 12px; font-size: 14px; }
+.doc-content ul, .doc-content ol { padding-left: 22px; margin-bottom: 12px; }
+.doc-content li { margin-bottom: 4px; font-size: 14px; }
+.doc-content li > ul, .doc-content li > ol { margin-top: 4px; margin-bottom: 0; }
+.doc-content strong { font-weight: 700; color: var(--cv-text-primary); }
+.doc-content em { color: var(--cv-text-muted); }
+.doc-content hr { border: none; border-top: 1px solid var(--cv-border); margin: 20px 0; }
+
+/* Blockquote */
+.doc-content blockquote {
+  border-left: 3px solid var(--cv-header-bg);
+  background: #FFF8F8;
+  padding: 12px 16px;
+  margin: 14px 0;
+  border-radius: 0 6px 6px 0;
+  font-size: 13px; color: #7F1D1D; font-style: italic;
+}
+.doc-content blockquote p { margin: 0; }
+
+/* Tabelas */
+.doc-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 14px 0;
+  font-size: 13px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+.doc-content thead tr { background: #F9FAFB; border-bottom: 2px solid var(--cv-border); }
+.doc-content thead th {
+  padding: 10px 14px; text-align: left;
+  font-weight: 600; font-size: 12px; letter-spacing: .3px;
+  color: var(--cv-text-primary);
+}
+.doc-content tbody tr:hover { background: #F3F4F6; }
+.doc-content td {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--cv-border);
+  vertical-align: top;
+}
+.doc-content tbody tr:last-child td { border-bottom: none; }
+
+/* Código inline */
+.doc-content code {
+  font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+  font-size: 12px;
+  background: #FEE2E2;
+  color: #991B1B;
+  padding: 2px 6px; border-radius: 4px;
+}
+
+/* Bloco de código */
+.doc-content pre {
+  background: #1A1A1A;
+  border-radius: 8px;
+  padding: 18px 20px;
+  overflow-x: auto;
+  margin: 14px 0;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.3);
+  border-left: 3px solid var(--cv-header-bg);
+}
+.doc-content pre code {
+  background: transparent; color: #E8EDF4;
+  font-size: 12px; line-height: 1.65;
+  padding: 0; border-radius: 0;
+}
+
+/* highlight.js tokens */
+.hljs-keyword  { color: #F87171; }
+.hljs-string   { color: #86EFAC; }
+.hljs-comment  { color: #6B7280; font-style: italic; }
+.hljs-number   { color: #FCD34D; }
+.hljs-built_in { color: #93C5FD; }
+.hljs-title    { color: #C4B5FD; }
+.hljs-operator { color: #F9A825; }
+.hljs-type     { color: #67E8F9; }
+
+/* ── Botões ─────────────────────────────────────────────────────────── */
+.btn-primary {
+  background: var(--cv-accent-red); color: #fff;
+  border: none; border-radius: 6px; padding: 7px 16px;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  font-family: inherit; letter-spacing: .3px;
+  text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  transition: background .15s;
+}
+.btn-primary:hover { background: #7F1D1D; text-decoration: none; color: #fff; }
+.btn-outline {
+  background: transparent; color: var(--cv-text-primary);
+  border: 1.5px solid var(--cv-border); border-radius: 6px; padding: 6px 14px;
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  font-family: inherit; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: border-color .15s;
+}
+.btn-outline:hover { border-color: #aaa; text-decoration: none; color: var(--cv-text-primary); }
+
+/* ── Index ──────────────────────────────────────────────────────────── */
+.index-hero {
+  background: linear-gradient(135deg, #7F1D1D 0%, #991B1B 100%);
+  color: #fff; padding: 36px 28px 28px; border-radius: 8px; margin-bottom: 24px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
+}
+.index-hero h1 { font-size: 22px; font-weight: 800; margin: 0 0 6px; }
+.index-hero p  { font-size: 13px; opacity: .8; margin: 0 0 20px; }
+.stats-bar { display: flex; gap: 12px; flex-wrap: wrap; }
+.stat {
+  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2);
+  border-radius: 8px; padding: 10px 18px; text-align: center; min-width: 100px;
+}
+.stat-n  { font-size: 22px; font-weight: 800; }
+.stat-lb { font-size: 11px; opacity: .75; text-transform: uppercase; letter-spacing: .5px; }
+
+.group { margin-bottom: 28px; }
+.group-header {
+  display: flex; align-items: center; gap: 10px;
+  border-left: 4px solid var(--cv-header-bg);
+  padding-left: 14px; margin-bottom: 12px;
+}
+.group-badge {
+  font-size: 10px; font-weight: 700; letter-spacing: .8px;
+  text-transform: uppercase; padding: 3px 9px; border-radius: 4px; color: #fff;
+}
+.group-count { color: var(--cv-text-muted); font-size: 12px; }
+
+.doc-list { display: grid; gap: 8px; }
+.doc-link {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--cv-card-bg); border: 1px solid var(--cv-border);
+  border-radius: 8px; padding: 12px 16px;
+  text-decoration: none; color: var(--cv-text-primary);
+  box-shadow: 0 1px 4px rgba(0,0,0,.06);
+  transition: box-shadow .15s, transform .15s;
+}
+.doc-link:hover {
+  box-shadow: 0 4px 14px rgba(0,0,0,.1); transform: translateY(-1px);
+  text-decoration: none; color: var(--cv-text-primary);
+}
+.doc-link-icon {
+  flex-shrink: 0; width: 40px; height: 40px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+}
+.doc-link-text  { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.doc-link-title { font-weight: 600; font-size: 13px; }
+.doc-link-meta  { font-size: 11px; color: var(--cv-text-muted); }
+.doc-link-badge { flex-shrink: 0; }
+
+.doc-figure img {
+  width: 100%; display: block; border-radius: 8px;
+  border: 1px solid var(--cv-border);
+  box-shadow: 0 2px 12px rgba(0,0,0,.1);
+}
+.doc-figure figcaption {
+  font-size: 12px; color: var(--cv-text-muted);
+  margin-top: 10px; text-align: center; line-height: 1.5;
+}
+
+@media (max-width: 768px) {
+  .app-shell { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .main-content { padding: 16px; }
+}
+
+/* ── Relatório de Testes (estilo Dashboard) ─────────────────────────── */
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;
+  margin-bottom: 20px;
+}
+.kpi-card {
+  background: var(--cv-card-bg); border: 1px solid var(--cv-border);
+  border-radius: 12px; padding: 1.25rem; display: flex; gap: 14px;
+  align-items: flex-start; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.kpi-icon {
+  width: 44px; height: 44px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.kpi-valor { font-size: 1.6rem; font-weight: 800; line-height: 1; }
+.kpi-label {
+  font-size: 0.75rem; color: var(--cv-text-muted); margin-top: 4px;
+  text-transform: uppercase; letter-spacing: .5px;
+}
+.kpi-sub { font-size: 0.72rem; color: #9CA3AF; margin-top: 2px; }
+
+.actions-bar {
+  display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px;
+}
+.bug-alert {
+  background: #FFF8F8; border: 1px solid #FECACA; border-left: 4px solid var(--cv-accent-red);
+  border-radius: 8px; padding: 16px 20px; margin: 16px 0;
+}
+.bug-alert strong { color: #991B1B; }
+.screenshot-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px; margin-top: 12px;
+}
+.screenshot-item {
+  border: 1px solid var(--cv-border); border-radius: 8px; overflow: hidden;
+  background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.06);
+}
+.screenshot-item img { width: 100%; display: block; }
+.screenshot-caption {
+  padding: 10px 12px; font-size: 11px; color: var(--cv-text-muted);
+  border-top: 1px solid var(--cv-border);
+}
+.playwright-frame-wrap {
+  border: 1px solid var(--cv-border); border-radius: 8px; overflow: hidden;
+  background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.08);
+  margin-top: 12px;
+}
+.playwright-frame-wrap iframe {
+  width: 100%; height: calc(100vh - 180px); min-height: 600px; border: none; display: block;
+}
+.env-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+@media (max-width: 900px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- ── Sidebar ─────────────────────────────────────────────── -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-badge">CV</div>
+        <div class="brand-text">
+          <span class="brand-name">CreditVision</span>
+          <span class="brand-proto">PROTÓTIPO</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <p class="nav-group-label">NAVEGAÇÃO</p>
+        <a class="nav-item" href="index.html">
+          <span class="nav-icon">📋</span>
+          <span>Índice Geral</span>
+        </a>
+        <div class="nav-subitems"><p class="nav-subgroup-label">ÉPICO / FEATURES</p><a class="nav-subitem active" href="EPIC_01_CreditVision_Consulta_Score_v1.0.html" title="Épico 01 — Consulta Score">
+        <span class="nav-icon">🗺️</span><span>Épico 01 — Consulta Score</span></a><a class="nav-subitem" href="FEATURE_CV-F01_Consulta_Score_API.html" title="F01 · Consulta Score API">
+        <span class="nav-icon">⚡</span><span>F01 · Consulta Score API</span></a><a class="nav-subitem" href="FEATURE_CV-F02_Painel_Analitico.html" title="F02 · Painel Analítico">
+        <span class="nav-icon">⚡</span><span>F02 · Painel Analítico</span></a><a class="nav-subitem" href="FEATURE_CV-F03_Alertas_Monitoramento.html" title="F03 · Alertas">
+        <span class="nav-icon">⚡</span><span>F03 · Alertas</span></a><p class="nav-subgroup-label">USER STORY BACKEND</p><a class="nav-subitem" href="US_Backend_CV-F01-US-BE-01_Consulta_Score.html" title="BE01 · Consulta Score">
+        <span class="nav-icon">⚙️</span><span>BE01 · Consulta Score</span></a><a class="nav-subitem" href="US_Backend_CV-F01-US-BE-02_Autenticacao.html" title="BE02 · Autenticação">
+        <span class="nav-icon">⚙️</span><span>BE02 · Autenticação</span></a><a class="nav-subitem" href="US_Backend_CV-F02-US-BE-01_Historico_Consultas.html" title="BE03 · Histórico">
+        <span class="nav-icon">⚙️</span><span>BE03 · Histórico</span></a><a class="nav-subitem" href="US_Backend_CV-F02-US-BE-02_Gestao_Perfis.html" title="BE04 · Gestão Perfis">
+        <span class="nav-icon">⚙️</span><span>BE04 · Gestão Perfis</span></a><a class="nav-subitem" href="US_Backend_CV-F03-US-BE-01_Monitoramentos_Job.html" title="BE05 · Monitoramento">
+        <span class="nav-icon">⚙️</span><span>BE05 · Monitoramento</span></a><p class="nav-subgroup-label">USER STORY FRONTEND</p><a class="nav-subitem" href="US_Frontend_CV-F01-US-FE-01_Formulario_Consulta.html" title="FE01 · Formulário">
+        <span class="nav-icon">🖥️</span><span>FE01 · Formulário</span></a><a class="nav-subitem" href="US_Frontend_CV-F01-US-FE-02_Exibicao_Resultado.html" title="FE02 · Resultado">
+        <span class="nav-icon">🖥️</span><span>FE02 · Resultado</span></a><a class="nav-subitem" href="US_Frontend_CV-F02-US-FE-01_Login_Autenticacao.html" title="FE03 · Login">
+        <span class="nav-icon">🖥️</span><span>FE03 · Login</span></a><a class="nav-subitem" href="US_Frontend_CV-F02-US-FE-02_Painel_Score.html" title="FE04 · Painel Score">
+        <span class="nav-icon">🖥️</span><span>FE04 · Painel Score</span></a><a class="nav-subitem" href="US_Frontend_CV-F02-US-FE-03_Historico_Filtros.html" title="FE05 · Histórico">
+        <span class="nav-icon">🖥️</span><span>FE05 · Histórico</span></a><a class="nav-subitem" href="US_Frontend_CV-F03-US-FE-01_Gestao_Monitoramentos.html" title="FE06 · Monitoramentos">
+        <span class="nav-icon">🖥️</span><span>FE06 · Monitoramentos</span></a><p class="nav-subgroup-label">QUALIDADE & DADOS</p><a class="nav-subitem" href="DATAFORGE_CreditVision_Massa_SQL.html" title="DataForge · SQL">
+        <span class="nav-icon">🗄️</span><span>DataForge · SQL</span></a><a class="nav-subitem" href="GHERKIN_CreditVision_Cenarios_BDD.html" title="Gherkin · BDD">
+        <span class="nav-icon">🧪</span><span>Gherkin · BDD</span></a><a class="nav-subitem" href="EVIDENCIAS_TESTES_CreditVision.html" title="Evidências de Testes">
+        <span class="nav-icon">📸</span><span>Evidências de Testes</span></a><p class="nav-subgroup-label">REFERÊNCIA VISUAL</p><a class="nav-subitem" href="index.html#visualizador-dependencias" title="Visualizador de Dependências">
+        <span class="nav-icon">🔗</span><span>Visualizador de Dependências</span></a></div>
+        <p class="nav-group-label">ENGENHARIA REVERSA</p><a class="nav-item" href="../Engenharia Reversa/architecture/Home.html" title="Ponto de entrada da engenharia reversa">
+      <span class="nav-icon">🏠</span>
+      <span>Hub As-Is</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/Tech_Stack_Decisions.html" title="Stack, decisões e débitos técnicos">
+      <span class="nav-icon">⚙️</span>
+      <span>Tech Stack & ADRs</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/Architecture_CreditVision_As_Is.html" title="Documento completo com sidebar">
+      <span class="nav-icon">📋</span>
+      <span>Architecture As-Is</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/diagrams/C4-L1_Contexto.html" title="Personas e sistemas externos">
+      <span class="nav-icon">🌐</span>
+      <span>C4 L1 — Contexto</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/diagrams/C4-L2_Containers.html" title="Angular, Spring Boot, PostgreSQL">
+      <span class="nav-icon">📦</span>
+      <span>C4 L2 — Containers</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/diagrams/C4-L3_Componentes.html" title="Hexagonal backend + features Angular">
+      <span class="nav-icon">🧩</span>
+      <span>C4 L3 — Componentes</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/diagrams/ER_Entidades.html" title="4 tabelas Flyway + relacionamentos">
+      <span class="nav-icon">🗄</span>
+      <span>Diagrama ER</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/diagrams/DataFlow_ConsultaScore.html" title="Cache → Bureau → Persistência">
+      <span class="nav-icon">🔄</span>
+      <span>Fluxo Consulta Score</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/diagrams/Leadtime_Fluxo.html" title="Pipeline · bugs funcionais que passam liso">
+      <span class="nav-icon">⏱</span>
+      <span>Leadtime Fluxo</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/diagrams/Infraestrutura.html" title="Local, Docker, segurança, testes">
+      <span class="nav-icon">🏗</span>
+      <span>Infraestrutura</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/diagrams/Rede.html" title="Portas e protocolos">
+      <span class="nav-icon">🔗</span>
+      <span>Diagrama de Rede</span>
+    </a><a class="nav-item" href="../Engenharia Reversa/architecture/c4l4/CreditVision_C4L4_All_Modules.html" title="Contratos e classes navegáveis">
+      <span class="nav-icon">🔬</span>
+      <span>C4 L4 — All Modules</span>
+    </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-footer-text">
+          Solution Center Un2 · 2026<br>
+          Bureau de Crédito — Demo
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── Main ─────────────────────────────────────────────────── -->
+    <div class="main-area">
+
+      <!-- Header -->
+      <header class="top-header">
+        <div class="page-title">Épico 01 — Consulta Score</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="badge badge-epic">ÉPICO</span>
+          <span class="header-tag">Bureau de Crédito — Demo</span>
+        </div>
+      </header>
+
+      <!-- Conteúdo -->
+      <main class="main-content">
+        
+    <div class="doc-title-card">
+      <h1>ÉPICO 01 — Consulta e Scoring de Crédito via API com Painel Analítico</h1>
+      <div class="doc-meta">
+        <span>📅 16 de junho de 2026</span>
+        <span>📄 EPIC_01_CreditVision_Consulta_Score_v1.0.md</span>
+        <span>🏷️ ÉPICO</span>
+      </div>
+    </div>
+    <div class="cv-card">
+      <div class="doc-content"><h1>ÉPICO 01 — Consulta e Scoring de Crédito via API com Painel Analítico</h1>
+<blockquote>
+<p>Documento elaborado com agente <strong>The Visionary</strong> (Solution Center UpStream)
+Data: 08/06/2026 | Versão: 1.0 | Status: Em Aprovação</p>
+</blockquote>
+<hr>
+<h2>1. IDENTIFICAÇÃO</h2>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>ID do Épico</strong></td>
+<td>CV-EPIC-01</td>
+</tr>
+<tr>
+<td><strong>Nome</strong></td>
+<td>Consulta e Scoring de Crédito via API com Painel Analítico</td>
+</tr>
+<tr>
+<td><strong>Produto</strong></td>
+<td>CreditVision</td>
+</tr>
+<tr>
+<td><strong>Release</strong></td>
+<td>MVP — Release 1.0</td>
+</tr>
+<tr>
+<td><strong>Responsável</strong></td>
+<td>Solution Center Un2</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>Em Aprovação</td>
+</tr>
+<tr>
+<td><strong>Data de Criação</strong></td>
+<td>08/06/2026</td>
+</tr>
+<tr>
+<td><strong>Última Atualização</strong></td>
+<td>08/06/2026</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>2. RESUMO DO ÉPICO</h2>
+<p>A <strong>CreditVision</strong> é uma plataforma B2B de análise de crédito que oferece consulta de score, avaliação de risco e monitoramento de CPF/CNPJ via API REST e painel web. Permite que instituições financeiras, fintechs e varejistas tomem decisões de crédito com dados precisos, em tempo real e com rastreabilidade completa — reduzindo inadimplência e acelerando a concessão.</p>
+<hr>
+<h2>3. CONTEXTO E PROBLEMA DE NEGÓCIO</h2>
+<h3>3.1 Problema Central</h3>
+<p>O mercado de concessão de crédito no Brasil enfrenta três problemas críticos:</p>
+<ol>
+<li><strong>Latência decisória</strong>: Processos manuais de análise de crédito levam de horas a dias, causando abandono de operações por parte do cliente final.</li>
+<li><strong>Fragmentação de dados</strong>: Empresas consomem múltiplos bureaus (Serasa, SPC, Quod, Boa Vista) sem consolidação, gerando custo operacional elevado e inconsistência de critérios.</li>
+<li><strong>Falta de rastreabilidade</strong>: Ausência de audit trail nas consultas dificulta compliance com BACEN, LGPD e regulações setoriais.</li>
+</ol>
+<h3>3.2 Benchmark de Mercado</h3>
+<table>
+<thead>
+<tr>
+<th>Player</th>
+<th>Diferencial</th>
+<th>Limitação</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Serasa Experian</strong></td>
+<td>Maior base de dados do Brasil</td>
+<td>API legada, integração complexa, custo elevado</td>
+</tr>
+<tr>
+<td><strong>Quod</strong></td>
+<td>Dados positivos + negativos</td>
+<td>Cobertura menor em PJ</td>
+</tr>
+<tr>
+<td><strong>Boa Vista SCPC</strong></td>
+<td>Forte em varejo</td>
+<td>UI datada, sem painel analítico moderno</td>
+</tr>
+<tr>
+<td><strong>Neurotech</strong></td>
+<td>ML avançado</td>
+<td>Só scoring, sem painel operacional</td>
+</tr>
+</tbody></table>
+<p><strong>Oportunidade</strong>: Nenhum player combina <strong>API moderna + painel analítico consolidado + rastreabilidade LGPD</strong> em um produto único acessível para médias empresas.</p>
+<h3>3.3 Contexto do Cliente</h3>
+<p>Empresas de médio porte (50–500 colaboradores) nos setores:</p>
+<ul>
+<li>Financeiras e cooperativas de crédito</li>
+<li>Fintechs de empréstimo pessoal e consignado</li>
+<li>Varejistas com crediário próprio</li>
+<li>Gestoras de cobrança e recuperação de crédito</li>
+</ul>
+<hr>
+<h2>4. PROPOSTA DE VALOR E BENEFÍCIO</h2>
+<h3>4.1 ROI — Retorno sobre Investimento</h3>
+<h4>Objetivos de Negócio Mapeados</h4>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Objetivo</th>
+<th>Tipo</th>
+<th>Meta Quantificada</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Aumentar a Receita</td>
+<td>Primário</td>
+<td>+R$ 480k ARR em contratos B2B no ano 1</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Eficiência Operacional</td>
+<td>Primário</td>
+<td>Redução de 70% no tempo de análise de crédito</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Novos Produtos ou Serviços</td>
+<td>Secundário</td>
+<td>Lançar produto de API de crédito inexistente no portfólio atual</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Fidelização de Clientes</td>
+<td>Secundário</td>
+<td>NPS +15 pontos pela qualidade da ferramenta</td>
+</tr>
+</tbody></table>
+<h4>Investimento Estimado</h4>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Qtd</th>
+<th>Período</th>
+<th>Custo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Desenvolvedor Backend Sênior</td>
+<td>1</td>
+<td>3 meses</td>
+<td>R$ 45.000</td>
+</tr>
+<tr>
+<td>Desenvolvedor Frontend Sênior</td>
+<td>1</td>
+<td>3 meses</td>
+<td>R$ 39.000</td>
+</tr>
+<tr>
+<td>Infraestrutura (AWS/GCP)</td>
+<td>—</td>
+<td>3 meses</td>
+<td>R$ 6.000</td>
+</tr>
+<tr>
+<td>Licenças e ferramentas</td>
+<td>—</td>
+<td>—</td>
+<td>R$ 3.000</td>
+</tr>
+<tr>
+<td>QA e testes</td>
+<td>—</td>
+<td>1 mês</td>
+<td>R$ 12.000</td>
+</tr>
+<tr>
+<td><strong>TOTAL INVESTIMENTO</strong></td>
+<td></td>
+<td></td>
+<td><strong>R$ 105.000</strong></td>
+</tr>
+</tbody></table>
+<h4>Retorno Esperado (Ano 1)</h4>
+<table>
+<thead>
+<tr>
+<th>Fonte de Retorno</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>4 contratos B2B × R$ 10k/mês × 12 meses</td>
+<td>R$ 480.000</td>
+</tr>
+<tr>
+<td>Redução de inadimplência interna (30% menor)</td>
+<td>R$ 120.000</td>
+</tr>
+<tr>
+<td>Economia de mão de obra em análise manual</td>
+<td>R$ 80.000</td>
+</tr>
+<tr>
+<td><strong>TOTAL RETORNO ESTIMADO</strong></td>
+<td><strong>R$ 680.000</strong></td>
+</tr>
+</tbody></table>
+<h4>ROI e Payback</h4>
+<pre><code>ROI (%) = (680.000 - 105.000) / 105.000 × 100 = 547%
+Payback = 105.000 / (680.000 / 12) ≈ 1,9 meses
+</code></pre>
+<blockquote>
+<p><strong>ROI de 547% com payback inferior a 2 meses</strong> — baseado em premissas conservadoras de 4 contratos B2B.</p>
+</blockquote>
+<h4>Métricas de Sucesso (SMART)</h4>
+<table>
+<thead>
+<tr>
+<th>KPI</th>
+<th>Meta</th>
+<th>Prazo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Contratos B2B assinados</td>
+<td>≥ 4</td>
+<td>6 meses após lançamento</td>
+</tr>
+<tr>
+<td>Volume de consultas/mês</td>
+<td>≥ 50.000</td>
+<td>Mês 6</td>
+</tr>
+<tr>
+<td>Latência média da API</td>
+<td>≤ 800ms (p95)</td>
+<td>Desde o lançamento</td>
+</tr>
+<tr>
+<td>Disponibilidade da API</td>
+<td>≥ 99,5%</td>
+<td>SLA contratual</td>
+</tr>
+<tr>
+<td>Score NPS do produto</td>
+<td>≥ 45</td>
+<td>Mês 3 pós-lançamento</td>
+</tr>
+<tr>
+<td>Taxa de renovação de contratos</td>
+<td>≥ 85%</td>
+<td>Mês 12</td>
+</tr>
+</tbody></table>
+<h4>Premissas do Cálculo de ROI</h4>
+<ol>
+<li>Custo hora desenvolvedor sênior: R$ 150/h (mercado SP, 2026)</li>
+<li>4 contratos B2B fechados no primeiro semestre pós-lançamento</li>
+<li>Ticket médio de R$ 10.000/mês por contrato (API + suporte)</li>
+<li>Redução de inadimplência baseada em benchmark Serasa (dados públicos 2025): uso de score reduz inadimplência em 25-35%</li>
+<li>Integração com bureau externo fictício via contrato de dados — custo de dados não incluído nesta estimativa</li>
+<li>Equipe já familiarizada com stack Java + Angular (sem curva de aprendizado)</li>
+</ol>
+<hr>
+<h2>5. DESCRIÇÃO DETALHADA</h2>
+<h3>5.1 Capacidades do Sistema</h3>
+<p>A plataforma CreditVision entregará as seguintes capacidades no MVP:</p>
+<p><strong>Consulta de Score:</strong></p>
+<ul>
+<li>Consulta de score de crédito para PF (CPF) e PJ (CNPJ) via API REST</li>
+<li>Retorno com score numérico, faixa semafórica, fatores positivos e negativos</li>
+<li>Cache inteligente com TTL de 6 horas para reduzir custo de consulta ao bureau</li>
+<li>Rate limiting por cliente (API key) para controle de consumo</li>
+</ul>
+<p><strong>Painel Analítico Web:</strong></p>
+<ul>
+<li>Interface Angular com visualização gráfica do score (gauge chart)</li>
+<li>Histórico de consultas com filtros por período, documento e finalidade</li>
+<li>Exportação de relatórios em PDF</li>
+<li>Gestão de usuários e permissões por perfil (ADMIN, ANALISTA, CONSULTA)</li>
+</ul>
+<p><strong>Alertas de Monitoramento:</strong></p>
+<ul>
+<li>Cadastro de CPF/CNPJ para monitoramento contínuo</li>
+<li>Notificação por e-mail/webhook quando score cair abaixo de threshold configurável</li>
+<li>Dashboard de documentos monitorados com status</li>
+</ul>
+<h3>5.2 Escopo In — O que será entregue no MVP</h3>
+<ul>
+<li>✅ API REST para consulta de score PF e PJ</li>
+<li>✅ Autenticação JWT com roles (ADMIN, ANALISTA, CONSULTA)</li>
+<li>✅ Painel web com consulta manual e histórico</li>
+<li>✅ Gráfico semafórico de score (verde/amarelo/vermelho)</li>
+<li>✅ Rate limiting (100 req/min por API key)</li>
+<li>✅ Audit log de todas as consultas (LGPD)</li>
+<li>✅ Monitoramento de documentos com alertas por e-mail</li>
+<li>✅ API key management (geração, revogação, limites)</li>
+<li>✅ Documentação OpenAPI/Swagger completa</li>
+<li>✅ Deploy via Docker Compose (on-premise)</li>
+</ul>
+<h3>5.3 Fora de Escopo — MVP não inclui</h3>
+<ul>
+<li>❌ Integração com bureaus reais (mock inteligente no MVP)</li>
+<li>❌ App mobile (iOS/Android)</li>
+<li>❌ Score proprietário (usa score do bureau)</li>
+<li>❌ Motor de decisão de crédito (aprovação/rejeição automática)</li>
+<li>❌ Integração com ERPs (SAP, TOTVS)</li>
+<li>❌ Relatório de crédito completo (apenas score no MVP)</li>
+<li>❌ Multi-tenancy com isolamento de dados (single-tenant no MVP)</li>
+</ul>
+<hr>
+<h2>6. CRITÉRIOS DE ACEITE</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Critério</th>
+<th>Como Verificar</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>CA-01</td>
+<td>API retorna score em ≤ 800ms para 95% das requisições</td>
+<td>Teste de carga com k6 (1000 req simultâneos)</td>
+</tr>
+<tr>
+<td>CA-02</td>
+<td>Autenticação JWT funciona com expiração de 8h</td>
+<td>Teste com token expirado → 401</td>
+</tr>
+<tr>
+<td>CA-03</td>
+<td>Rate limit de 100 req/min por API key é aplicado</td>
+<td>Enviar 101 req em 60s → 429 na 101ª</td>
+</tr>
+<tr>
+<td>CA-04</td>
+<td>Todas as consultas são registradas no audit log</td>
+<td>Verificar tabela tb_audit após cada consulta</td>
+</tr>
+<tr>
+<td>CA-05</td>
+<td>Painel exibe score com gráfico semafórico correto</td>
+<td>Score &gt; 700 = verde, 400-699 = amarelo, &lt; 400 = vermelho</td>
+</tr>
+<tr>
+<td>CA-06</td>
+<td>Alertas são disparados quando score cai abaixo do threshold</td>
+<td>Simular queda de score → e-mail recebido em &lt; 5min</td>
+</tr>
+<tr>
+<td>CA-07</td>
+<td>Dados de CPF/CNPJ são mascarados nos logs (LGPD)</td>
+<td>Inspecionar logs → CPF aparece como <em><strong>.</strong></em>.***-**</td>
+</tr>
+<tr>
+<td>CA-08</td>
+<td>API documenta todos os endpoints no Swagger UI</td>
+<td>Acessar /swagger-ui.html → todos os endpoints visíveis</td>
+</tr>
+<tr>
+<td>CA-09</td>
+<td>Docker Compose sobe todo o ambiente em &lt; 3 min</td>
+<td>Executar <code>docker-compose up</code> em máquina limpa</td>
+</tr>
+<tr>
+<td>CA-10</td>
+<td>Cobertura de testes backend ≥ 80%</td>
+<td>Relatório JaCoCo pós <code>mvn test</code></td>
+</tr>
+</tbody></table>
+<hr>
+<h2>7. FEATURES SUGERIDAS</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Nome</th>
+<th>Descrição</th>
+<th>Prioridade</th>
+<th>Estimativa</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>CV-F01</strong></td>
+<td>Consulta de Score via API</td>
+<td>Endpoint REST para consulta de score PF/PJ com contratos bem definidos, cache e rate limit</td>
+<td>Alta</td>
+<td>8 pts / ~40h</td>
+</tr>
+<tr>
+<td><strong>CV-F02</strong></td>
+<td>Painel Analítico Web</td>
+<td>Interface Angular com gauge de score, histórico, filtros e exportação PDF</td>
+<td>Alta</td>
+<td>13 pts / ~56h</td>
+</tr>
+<tr>
+<td><strong>CV-F03</strong></td>
+<td>Alertas de Monitoramento</td>
+<td>Cadastro de documentos monitorados com notificação por e-mail quando score varia</td>
+<td>Média</td>
+<td>8 pts / ~40h</td>
+</tr>
+<tr>
+<td><strong>CV-F04</strong></td>
+<td>Gestão de API Keys</td>
+<td>CRUD de API keys com escopos, limites e revogação</td>
+<td>Alta</td>
+<td>5 pts / ~24h</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>8. PRÉ-CONDIÇÕES E DEPENDÊNCIAS</h2>
+<table>
+<thead>
+<tr>
+<th>Dependência</th>
+<th>Tipo</th>
+<th>Responsável</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Contrato com bureau de dados (mock no MVP)</td>
+<td>Técnica</td>
+<td>Arquitetura</td>
+<td>Simulado</td>
+</tr>
+<tr>
+<td>Servidor de e-mail SMTP configurado</td>
+<td>Infraestrutura</td>
+<td>DevOps</td>
+<td>Necessário</td>
+</tr>
+<tr>
+<td>Certificado SSL (HTTPS)</td>
+<td>Segurança</td>
+<td>DevOps</td>
+<td>Necessário</td>
+</tr>
+<tr>
+<td>Definição de pricing da API com Comercial</td>
+<td>Negócio</td>
+<td>Produto</td>
+<td>Pendente</td>
+</tr>
+<tr>
+<td>Design System aprovado (cores, tipografia)</td>
+<td>UX</td>
+<td>Designer</td>
+<td>Aprovado</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>9. RISCOS</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Risco</th>
+<th>Probabilidade</th>
+<th>Impacto</th>
+<th>Mitigação</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>R-01</td>
+<td>Bureau externo indisponível em produção</td>
+<td>Média</td>
+<td>Alto</td>
+<td>Cache de 6h + fallback com último score válido + circuit breaker</td>
+</tr>
+<tr>
+<td>R-02</td>
+<td>Volume de consultas excede capacidade da infra</td>
+<td>Baixa</td>
+<td>Alto</td>
+<td>Auto-scaling configurado + rate limiting por cliente</td>
+</tr>
+<tr>
+<td>R-03</td>
+<td>LGPD — vazamento de dados sensíveis</td>
+<td>Baixa</td>
+<td>Crítico</td>
+<td>Mascaramento em logs, criptografia at-rest, audit log imutável</td>
+</tr>
+<tr>
+<td>R-04</td>
+<td>Latência alta do bureau externo &gt; 2s</td>
+<td>Média</td>
+<td>Médio</td>
+<td>Cache agressivo + timeout configurável + resposta assíncrona</td>
+</tr>
+<tr>
+<td>R-05</td>
+<td>Adoção lenta pelo mercado</td>
+<td>Média</td>
+<td>Alto</td>
+<td>Plano freemium + integração facilitada (SDK + Postman Collection)</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>10. STAKEHOLDERS</h2>
+<table>
+<thead>
+<tr>
+<th>Papel</th>
+<th>Nome/Área</th>
+<th>Interesse</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Product Owner</td>
+<td>Solution Center Un2</td>
+<td>Entregas no prazo e dentro do orçamento</td>
+</tr>
+<tr>
+<td>Tech Lead</td>
+<td>Pierre (Peer Review)</td>
+<td>Qualidade de código e segurança</td>
+</tr>
+<tr>
+<td>Dev Backend</td>
+<td>Noah</td>
+<td>Implementação da API</td>
+</tr>
+<tr>
+<td>Dev Frontend</td>
+<td>Luna</td>
+<td>Implementação do painel</td>
+</tr>
+<tr>
+<td>QA</td>
+<td>GherkinFlow + DataForge</td>
+<td>Cobertura de testes e massa de dados</td>
+</tr>
+<tr>
+<td>Cliente Demo</td>
+<td>Bureau de Crédito</td>
+<td>Aderência ao negócio e facilidade de integração</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>11. MÉTRICAS DE SUCESSO</h2>
+<h3>Curto Prazo (0–3 meses pós-lançamento)</h3>
+<ul>
+<li>API com uptime ≥ 99,5%</li>
+<li>Latência p95 ≤ 800ms</li>
+<li>1º contrato B2B assinado</li>
+<li>10.000 consultas/mês processadas</li>
+</ul>
+<h3>Médio Prazo (3–6 meses)</h3>
+<ul>
+<li>4 contratos B2B ativos</li>
+<li>50.000 consultas/mês</li>
+<li>NPS ≥ 45</li>
+<li>Zero incidentes críticos de segurança</li>
+</ul>
+<h3>Longo Prazo (6–12 meses)</h3>
+<ul>
+<li>10+ contratos B2B</li>
+<li>Breakeven atingido</li>
+<li>Feature de score proprietário em roadmap</li>
+<li>Certificação de segurança (ISO 27001 em análise)</li>
+</ul>
+<hr>
+<h2>12. OBSERVAÇÕES E PRÓXIMOS PASSOS</h2>
+<h3>Próximos Passos Imediatos</h3>
+<ol>
+<li>✅ Aprovação do épico pelos stakeholders</li>
+<li>→ Decomposição em Features (The Explorer — CV-F01, CV-F02, CV-F03, CV-F04)</li>
+<li>→ Elaboração de US Backend (Escritor Back)</li>
+<li>→ Elaboração de US Frontend (Escritor Front)</li>
+<li>→ Sprint Planning com Scrum Master</li>
+<li>→ Implementação (Noah + Luna)</li>
+</ol>
+<h3>Referências</h3>
+<ul>
+<li><a href="https://developer.serasaexperian.com.br">Serasa Developer Portal</a> — padrão de API de crédito</li>
+<li>BACEN Resolução 4.557 — Gerenciamento de Riscos</li>
+<li>LGPD (Lei 13.709/2018) — Tratamento de dados pessoais em operações de crédito</li>
+<li>Open Finance Brasil — padrões de API financeira</li>
+</ul>
+<hr>
+<p><em>Documento elaborado com agente <strong>The Visionary</strong> — Solution Center Un2 UpStream Pipeline</em>
+<em>CreditVision © 2026 — Documento hipotético para demonstração de metodologia</em></p>
+</div>
+    </div>
+      </main>
+
+    </div>
+  </div></body>
+</html>
